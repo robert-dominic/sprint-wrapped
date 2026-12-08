@@ -1,0 +1,1 @@
+Unbounded (600, 700) and Figtree (400, 600, 700) are bundled from the `@fontsource/unbounded` and `@fontsource/figtree` npm packages, imported in `main.jsx`. Vite copies the woff2 files into the build, so nothing loads from the internet. Put any extra font files here.

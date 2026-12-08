@@ -31,3 +31,6 @@ Always read these before working:
 - `forge lint`: manifest and config check
 - `forge deploy`: push to Atlassian (needed after manifest changes)
 - `forge tunnel`: live reload + backend logs while developing
+- `cd static/app && npm run build`: frontend build (Vite → `static/app/dist`)
+- `forge logs -e development --since 15m`: backend logs of the deployed app
+- Forge CLI rules (flags, tunnel, upgrades): see `docs/steering/tech.md` → Forge CLI notes

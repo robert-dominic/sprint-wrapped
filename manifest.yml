@@ -1,16 +1,37 @@
 modules:
   jira:projectPage:
-    - key: sprint-wrapped-hello-world-project-page
+    - key: sprint-wrapped-project-page
       resource: main
       resolver:
         function: resolver
-      title: sprint-wrapped
+      title: Sprint Wrapped
   function:
     - key: resolver
       handler: index.handler
 resources:
   - key: main
-    path: static/hello-world/build
+    path: static/app/dist
+permissions:
+  scopes:
+    # Projects, issues (with changelog and comments), fields, issue types, statuses
+    - read:jira-work
+    # Users (people involved, assignable users)
+    - read:jira-user
+    # Create issue, create issue link, assign, add comment
+    - write:jira-work
+    # Agile boards for a project (granular only)
+    - read:board-scope:jira-software
+    - read:project:jira
+    # Board configuration: columns and their statuses (granular only)
+    - read:board-scope.admin:jira-software
+    # Sprints of a board; add an action item to the next sprint (granular only)
+    - read:sprint:jira-software
+    - write:sprint:jira-software
+    # Forge KVS: cached stories and goal answers
+    - storage:app
+  content:
+    styles:
+      - unsafe-inline
 app:
   runtime:
     name: nodejs24.x

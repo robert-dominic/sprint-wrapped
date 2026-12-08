@@ -1,0 +1,32 @@
+:root {
+  /* Colours */
+  --bg: #14101F;
+  --card: #241C36;
+  --ink: #FFF4E6;
+  --soft: #BFB4CC;
+  --violet: #8E7CFF;
+  --teal: #3DD6C6;
+  --coral: #FF6B4A;
+  --yellow: #FFC94D;
+  --pink: #FF9BC8;
+
+  /* Type */
+  --font-head: "Unbounded", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+}
