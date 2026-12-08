@@ -1,0 +1,19 @@
+modules:
+  jira:projectPage:
+    - key: sprint-wrapped-hello-world-project-page
+      resource: main
+      resolver:
+        function: resolver
+      title: sprint-wrapped
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: static/hello-world/build
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/49e30c9c-f763-461f-8507-d82d5943e7b8
