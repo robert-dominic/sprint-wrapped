@@ -1,1 +1,0 @@
-One file per slide (`overview.js`, `delivery.js`, `scope.js`, `time.js`, `bottlenecks.js`, `team.js`, `unfinished.js`, `velocity.js`, `quality.js`, `summary.js`). Each exports `(input, ctx) => slideData | null`.

@@ -17,15 +17,19 @@ sprint-wrapped/
 │  │                          boardRules.js (pure: picking the sprint board)
 │  ├─ engine/                 PURE logic: raw sprint data in → story out
 │  │  ├─ index.js             buildStory(input) → { sprint, slides[] }
-│  │  ├─ normalize.js         raw Jira shapes → engine input shape
+│  │  ├─ types.js             JSDoc: engine input shape + every slide's output
+│  │  ├─ context.js           shared per-sprint context (window, unit, column times, …)
+│  │  ├─ normalize.js         raw Jira shapes → engine input shape (spec 03)
 │  │  ├─ slides/              one file per slide: overview.js, delivery.js, ...
-│  │  └─ util/                time.js, stats.js (median), labels.js
+│  │  └─ util/                history.js (statusAt, inSprintAt, timeline), columns.js,
+│  │                          size.js (unit rule), people.js, goals.js,
+│  │                          time.js, stats.js, labels.js
 │  ├─ storage/                cache.js (KVS read/write for stories + goal answers)
 │  └─ sample/                 sampleSprint.js (engine input for the sample story)
 ├─ test/
-│  ├─ engine/                 Vitest tests mirroring src/engine
+│  ├─ engine/                 Vitest tests mirroring src/engine (+ sample.test.js, edgeCases.test.js)
 │  ├─ jira/                   tests for pure helpers in src/jira
-│  └─ fixtures/               small hand-made sprints for edge cases
+│  └─ fixtures/               builders.js (input builders), edgeCases.js (edge-case sprints)
 └─ static/app/                FRONTEND (Custom UI, React + Vite)
    └─ src/
       ├─ main.jsx · App.jsx    entry + screen routing (Home → Wrapping → Player)
@@ -48,13 +52,13 @@ sprint-wrapped/
 `buildStory` returns:
 ```
 {
-  sprint: { id, name, start, end, days, unit: 'points' | 'items', people: [...] },
+  sprint: { id, name, start, end, days, length: { value, unit }, range, unit: 'points' | 'items', people: [...] },
   slides: [ { id: 'overview' | 'delivery' | 'scope' | 'time' | 'bottlenecks'
                 | 'team' | 'unfinished' | 'velocity' | 'quality' | 'summary',
               ...slideData } ]          // null slides already removed
 }
 ```
-Each slide file in `engine/slides/` exports one function `(input, ctx) => slideData | null`. The frontend never calculates; it only displays.
+Each slide file in `engine/slides/` exports one function `(input, ctx) => slideData | null`. `ctx` comes from `engine/context.js`; `ctx.results` holds the slides already built (unfinished reads bottlenecks; summary reads all). Full shapes are in `engine/types.js`. The frontend never calculates; it only displays.
 
 ## Rules
 - Backend never imports from `static/`; frontend never imports from `src/`.

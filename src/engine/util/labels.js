@@ -27,3 +27,14 @@ export function formatRange(start, end) {
   if (a.year === b.year) return `${MONTHS[a.month]} ${a.day} – ${MONTHS[b.month]} ${b.day}`;
   return `${MONTHS[a.month]} ${a.day}, ${a.year} – ${MONTHS[b.month]} ${b.day}, ${b.year}`;
 }
+
+/**
+ * Size with its unit word: "41 points", "1 point", "18 items", "1 item".
+ * @param {number} value
+ * @param {import('../types.js').Unit} unit
+ * @returns {string}
+ */
+export function sizeText(value, unit) {
+  const word = unit === 'points' ? 'point' : 'item';
+  return `${value} ${value === 1 ? word : `${word}s`}`;
+}

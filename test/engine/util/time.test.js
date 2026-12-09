@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { durationMs, sprintTimeLabel, DAY_MS, HOUR_MS, MINUTE_MS } from '../../../src/engine/util/time.js';
+import { durationMs, sprintTimeLabel, lengthLabel, durationLabel, DAY_MS, HOUR_MS, MINUTE_MS } from '../../../src/engine/util/time.js';
 
 describe('durationMs', () => {
   it('measures between ISO strings', () => {
@@ -41,5 +41,22 @@ describe('sprintTimeLabel', () => {
 
   it('counts negative times as the first unit', () => {
     expect(sprintTimeLabel(-5000, 14 * DAY_MS)).toBe('Day 1');
+  });
+});
+
+describe('lengthLabel and durationLabel', () => {
+  it('rounds sprint length up in the right unit', () => {
+    expect(lengthLabel(13 * DAY_MS + 8 * HOUR_MS)).toEqual({ value: 14, unit: 'days' });
+    expect(lengthLabel(2 * DAY_MS)).toEqual({ value: 2, unit: 'days' });
+    expect(lengthLabel(5 * HOUR_MS + 1)).toEqual({ value: 6, unit: 'hours' });
+    expect(lengthLabel(30 * MINUTE_MS)).toEqual({ value: 30, unit: 'minutes' });
+  });
+
+  it('labels durations in the sprint unit with one decimal', () => {
+    expect(durationLabel(6 * DAY_MS, 14 * DAY_MS)).toBe('6 days');
+    expect(durationLabel(36 * HOUR_MS, 14 * DAY_MS)).toBe('1.5 days');
+    expect(durationLabel(DAY_MS, 14 * DAY_MS)).toBe('1 day');
+    expect(durationLabel(3 * HOUR_MS, 10 * HOUR_MS)).toBe('3 hours');
+    expect(durationLabel(40 * MINUTE_MS, 90 * MINUTE_MS)).toBe('40 minutes');
   });
 });

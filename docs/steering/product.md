@@ -34,7 +34,7 @@ A Scrum team (developers, designer, product manager, team lead) in their sprint 
 | 3 | Scope changes | Planned at start, added after start, removed after start, in sprint at end; "The plan grew by N% after the sprint started: X items added, Y removed"; short added/removed lists | "+ more" → side panel |
 | 4 | Where the time went | % of item-time per board column group: waiting to start / being worked on / waiting in review; one explaining sentence | |
 | 5 | Bottlenecks | Worst 2 items: time stuck vs. the usual time for that column | Create action item (every card); "+ more" → side panel |
-| 6 | Team highlights | One card per person: role, standout number; awards (Finisher, Unblocker, Bug squasher, Organizer) | Card → person card popup |
+| 6 | Team highlights | One card per person: their award(s) and standout number (Jira has no job roles, so there is no role); awards (Finisher, Unblocker, Bug squasher, Organizer) | Card → person card popup |
 | 7 | Unfinished work | Items not done: where they stopped, where they went (next sprint / backlog), "Also a bottleneck" tag; "N points unfinished · X to next sprint · Y to Backlog" | Reassign (every row); "+ more" → side panel |
 | 8 | Velocity | Finished per sprint for recent sprints, the usual line, planning tip | |
 | 9 | Quality | Bugs reported / fixed / open, typical fix time, % of finished work that was bug fixes vs. last sprint, open bugs list | Bar → side panel |
@@ -44,14 +44,14 @@ Side panel lists: added after start · removed after start · all bottlenecks ·
 
 ## Calculation rules
 - **Finished** = the item is in a status whose category is Done when the sprint completed.
-- **Size**: use story points when the field is filled; otherwise count items and label it "counted by items". (Same layout, only the words change.)
+- **Size**: one unit for the whole story. Use story points if at least 80% of the items in the sprint at completion have points (items without points then count as 0); otherwise count items and label it "counted by items". (Same layout, only the words change.)
 - **Sprint length** = sprint start to actual completion.
 - **People involved** = everyone in the sprint's history: assignees, creators, people who changed status or assignee, commenters. Exclude app/bot accounts.
 - **Scope**: planned at start = in the sprint at its start time. Added/removed = joined/left the sprint after the start. Net % change = (end − start) / start.
 - **Time in column** = sum of the periods an item spent in each status during the sprint window, grouped by the board's columns.
 - **Bottleneck** = time in a column ≥ 2× that column's median across the sprint's items AND ≥ 5% of sprint length. If fewer than 3 items passed through a column, compare with the board-wide median of all non-Done waiting times. Rank by excess over the usual; show the top 2 and put the rest behind "+ more".
 - **Unfinished** = not Done at completion. Where it went = next sprint or backlog (from the sprint completion).
-- **Velocity**: needs 3+ past closed sprints of similar length (within ±30% of this sprint's length); otherwise the slide is skipped. Usual = median of those sprints.
+- **Velocity**: needs 3+ past closed sprints of similar length (within ±30% of this sprint's length); otherwise the slide is skipped. Uses up to the last 5, in the story's unit. Usual = median of those sprints.
 - **Quality**: skipped if the project has no Bug issue type. Reported = Bugs created within the sprint window. Fixed = those reaching Done in the window. Typical fix time = median created→Done. Bug-fix share = finished Bug items ÷ all finished items (or points).
 - **Summary**: pick the strongest win, the biggest problem and a next step from scored candidate sentences across all slides.
 - **Skipping**: any slide without enough data returns null and is removed. The progress bar shows only the remaining slides.
