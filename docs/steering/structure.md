@@ -12,7 +12,9 @@ sprint-wrapped/
 ├─ src/                       BACKEND (runs on Forge)
 │  ├─ index.js                resolver definitions only (thin)
 │  ├─ jira/                   one file per Jira concern: boards.js, sprints.js,
-│  │                          issues.js, fields.js, actions.js (create/assign/comment)
+│  │                          issues.js, fields.js, actions.js (create/assign/comment),
+│  │                          request.js (getJson as user), limit.js (concurrency),
+│  │                          boardRules.js (pure: picking the sprint board)
 │  ├─ engine/                 PURE logic: raw sprint data in → story out
 │  │  ├─ index.js             buildStory(input) → { sprint, slides[] }
 │  │  ├─ normalize.js         raw Jira shapes → engine input shape
@@ -22,6 +24,7 @@ sprint-wrapped/
 │  └─ sample/                 sampleSprint.js (engine input for the sample story)
 ├─ test/
 │  ├─ engine/                 Vitest tests mirroring src/engine
+│  ├─ jira/                   tests for pure helpers in src/jira
 │  └─ fixtures/               small hand-made sprints for edge cases
 └─ static/app/                FRONTEND (Custom UI, React + Vite)
    └─ src/
@@ -31,8 +34,10 @@ sprint-wrapped/
       ├─ slides/              S01Overview.jsx … S10Summary.jsx
       ├─ ribbon/              engine.js (morph loop), shapes.js (per-slide shapes from data)
       ├─ components/          SlideFrame, SidePanel, Modal, ActionItemModal,
-      │                       ReassignModal, PersonCard, Avatar, Button
-      ├─ styles/              tokens.css (colours, type, spacing), base.css
+      │                       ReassignModal, PersonCard, Avatar, Button,
+      │                       SprintRow, ProgressBar, Badge (Home)
+      ├─ styles/              tokens.css (slide colours, type, spacing), base.css,
+      │                       home.css (Jira design tokens)
       └─ assets/fonts/        Unbounded, Figtree (bundled files)
 ```
 

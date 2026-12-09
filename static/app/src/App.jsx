@@ -1,19 +1,17 @@
-import { useEffect, useState } from 'react';
-import { ping } from './api.js';
+import { useState } from 'react';
+import Home from './screens/Home.jsx';
 
 export default function App() {
-  const [status, setStatus] = useState('Checking backend…');
+  // Only Home exists for now; Wrapping and Player are added in later specs.
+  const [screen] = useState('home');
 
-  useEffect(() => {
-    ping()
-      .then((res) => setStatus(res?.ok ? 'Backend connected' : 'Backend did not answer'))
-      .catch(() => setStatus('Backend did not answer'));
-  }, []);
-
-  return (
-    <main className="placeholder">
-      <h1>Sprint Wrapped</h1>
-      <p>{status}</p>
-    </main>
-  );
+  if (screen === 'home') {
+    return (
+      <Home
+        onOpenSprint={(id) => console.log('open sprint', id)}
+        onOpenSample={() => console.log('open sample')}
+      />
+    );
+  }
+  return null;
 }
