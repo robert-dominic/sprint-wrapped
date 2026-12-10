@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatRange, sizeText } from '../../../src/engine/util/labels.js';
+import { formatRange } from '../../../src/engine/util/labels.js';
 
 describe('formatRange', () => {
   it('shows days in the same month', () => {
@@ -24,14 +24,5 @@ describe('formatRange', () => {
 
   it('shows only the start when there is no end', () => {
     expect(formatRange('2026-11-23T09:00:00.000Z', null)).toBe('Nov 23');
-  });
-});
-
-describe('sizeText', () => {
-  it('uses singular and plural unit words', () => {
-    expect(sizeText(41, 'points')).toBe('41 points');
-    expect(sizeText(1, 'points')).toBe('1 point');
-    expect(sizeText(1, 'items')).toBe('1 item');
-    expect(sizeText(11.5, 'points')).toBe('11.5 points');
   });
 });

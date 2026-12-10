@@ -45,6 +45,11 @@ describe('unfinished', () => {
     expect(run(slow).insight).toEqual({ kind: 'neverStarted', count: 2, total: 3, text: '2 never started' });
   });
 
+  it('words the insight for a single unfinished item', () => {
+    const one = makeInput({ issues: [issue({ key: 'A-1', sprintHistory: [sprintMove(24, [], [10])] })] });
+    expect(run(one).insight.text).toBe('It was added mid-sprint');
+  });
+
   it('has no insight under half', () => {
     const mixed = makeInput({
       issues: [

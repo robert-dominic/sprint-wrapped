@@ -32,13 +32,17 @@ export function createContext(input) {
   const pointsAtEnd = (issue) => pointsAt(issue, end);
   const points = pointsInfo(atEnd.map(pointsAtEnd));
 
+  /** Time-slide group of each column name seen (waiting / working / review). */
+  const columnGroups = new Map();
   /** Time per non-Done column for each item, within the window and while in the sprint. */
   const columnTimes = new Map(
     issues.map((issue) => {
       const times = new Map();
       for (const period of timeline(issue, window)) {
         const col = column(period.statusId);
-        if (columnGroup(col) == null) continue;
+        const group = columnGroup(col);
+        if (group == null) continue;
+        columnGroups.set(col.name, group);
         times.set(col.name, (times.get(col.name) ?? 0) + period.ms);
       }
       return [issue.key, times];
@@ -76,6 +80,7 @@ export function createContext(input) {
     isDoneAt,
     statusAtEnd: (issue) => statusAt(issue, end),
     columnTimes,
+    columnGroups,
     wentAfterCompletion,
     dayLabel: (t) => sprintTimeLabel(toMs(t) - start, lengthMs),
     duration: (ms) => durationLabel(ms, lengthMs),

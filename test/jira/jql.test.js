@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { jqlDay, sprintItemsJql, sprintCountJql, removedCandidatesJql, bugsInWindowJql, keysJql } from '../../src/jira/jql.js';
+import { jqlDay, sprintItemsJql, sprintCountJql, removedCandidatesJql, bugsInWindowJql, keysJql, openItemsJql } from '../../src/jira/jql.js';
 
 describe('JQL builders', () => {
   it('jqlDay gives the UTC calendar day, shifted', () => {
@@ -24,6 +24,10 @@ describe('JQL builders', () => {
     expect(bugsInWindowJql('SCRUM', '2026-11-23T09:00:00.000Z', '2026-12-06T17:00:00.000Z')).toBe(
       'project = "SCRUM" AND issuetype = Bug AND created >= "2026-11-22" AND created < "2026-12-08" ORDER BY created'
     );
+  });
+
+  it('finds unfinished items in a sprint', () => {
+    expect(openItemsJql(5)).toBe('sprint = 5 AND statusCategory != Done AND issuetype not in subTaskIssueTypes()');
   });
 
   it('quotes keys and escapes quotes', () => {

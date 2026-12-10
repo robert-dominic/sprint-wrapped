@@ -41,6 +41,14 @@
   - Keys: `story:{sprintId}` (head with `version` and `parts`) + `story:{sprintId}:{n}` pieces; `wrap:{sprintId}:read|trace` for a wrap in progress (deleted when the story is saved); `meta:fields`.
   - KVS values are limited to 240 KiB, so JSON is stored as text in pieces of 60 000 characters (`src/wrap/chunks.js`).
   - Bump `STORY_VERSION` in `src/storage/cache.js` whenever the story shape changes; older cached stories then count as not wrapped.
+  - Also `actions:{sprintId}` (`{ created: [{ fromKey, key, title, assigneeId, at }], reassigned: [{ key, from, to, at }] }`, one reassigned entry per item, keeping the first `from`) and `goals:{sprintId}` (`{ [goalIndex]: 'hit' | 'missed' }`).
+- **Actions** (`src/actions/`): every write is as the user. Each action checks that the sprint belongs to this project's board and that the item is in the cached story (a bottleneck for action items, an unfinished item for reassign).
+  - Expected failures are thrown as `ActionError` (`src/jira/errors.js`), with a human message per action and status (401/403/404/400/429). The resolver logs them and answers `{ ok: false, message }`; Forge's invoke doesn't reliably pass thrown messages to the frontend. Any other error is logged and re-thrown.
+  - Follow-up writes (link and move to sprint after create; the comment after reassign) are not undone when they fail: the main write stays, and the answer carries `warnings`.
+  - The next sprint for an action is read live (`nextSprintAfter`: an active sprint other than this one, else the first future one in board order, else none → backlog).
+  - Links to work items are relative (`/browse/KEY`); the frontend opens them with `@forge/bridge`'s router (spec 05).
+  - The sample story's actions run the same checks without calling Jira, save nothing, and answer with `sample: true` (created keys are `SAMPLE-n`).
+  - Writes that answer 201/204 with no body are fine: `tryRequest` returns `data: null`.
 - **Wrap flow:** four resolver calls in sequence (`wrapStep` with `read`, `trace`, `bottlenecks`, `highlights`), each well inside the 25 s limit. Each logs `wrapStep { sprintId, step, ms, count }`.
 - Calculate on demand when the tab opens. Don't depend on the sprint-closed event; it is unreliable.
 

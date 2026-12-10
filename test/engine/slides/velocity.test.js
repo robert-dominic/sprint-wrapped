@@ -52,4 +52,9 @@ describe('velocity', () => {
     const input = makeInput({ issues: done(3), pastSprints: [past('S2', 5), past('S1', 5), past('Long', 5, 20)] });
     expect(run(input)).toBeNull();
   });
+
+  it('writes the tip with the right plural', () => {
+    const slide = run(makeInput({ issues: done(1), pastSprints: [past('S3', 1), past('S2', 1), past('S1', 1)] }));
+    expect(slide.tip.text).toBe('Plan about 1 item');
+  });
 });

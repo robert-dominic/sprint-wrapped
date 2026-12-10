@@ -10,13 +10,22 @@ const sprints = [
 ];
 
 describe('pickNextSprint', () => {
-  it('takes the first sprint started after the completion', () => {
-    expect(pickNextSprint(sprints, 3, '2026-11-11T17:00:00Z')).toEqual({ id: 4, name: 'S4' });
+  it('takes an active sprint other than this one', () => {
+    expect(pickNextSprint(sprints, 3)).toEqual({ id: 4, name: 'S4' });
   });
 
-  it('falls back to a future sprint, else null', () => {
-    expect(pickNextSprint(sprints.filter((s) => s.id !== 4), 3, '2026-11-11T17:00:00Z')).toEqual({ id: 5, name: 'S5' });
-    expect(pickNextSprint(sprints.slice(0, 3), 3, '2026-11-11T17:00:00Z')).toBeNull();
+  it('takes the first future sprint in board order when nothing else is active', () => {
+    const board = [...sprints.filter((s) => s.id !== 4), { id: 7, name: 'S7', state: 'future', start: null, completed: null }];
+    expect(pickNextSprint(board, 3)).toEqual({ id: 5, name: 'S5' });
+  });
+
+  it('is never the sprint itself or a closed sprint', () => {
+    expect(pickNextSprint(sprints.slice(0, 3), 3)).toBeNull();
+    expect(pickNextSprint([{ id: 4, name: 'S4', state: 'active' }], 4)).toBeNull();
+  });
+
+  it('is null when there is no other sprint', () => {
+    expect(pickNextSprint([], 3)).toBeNull();
   });
 });
 

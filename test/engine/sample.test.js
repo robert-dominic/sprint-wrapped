@@ -88,4 +88,12 @@ describe('sample sprint reproduces the designer prototype', () => {
   it('summary: the record, the review wait, and a reviewer next step', () => {
     expect(slide('summary')).toMatchObject({ win: { kind: 'record' }, problem: { kind: 'review' }, nextStep: { kind: 'review' } });
   });
+
+  it('quality: lists every reported bug with fixed or open, and bottlenecks carry their column group', () => {
+    const q = slide('quality');
+    expect(q.all).toHaveLength(7);
+    expect(q.all.filter((b) => b.status === 'fixed')).toHaveLength(5);
+    expect(q.all.filter((b) => b.status === 'open').every((b) => b.doneAt === null)).toBe(true);
+    expect(slide('bottlenecks').all[0]).toMatchObject({ key: 'SCRUM-7', column: 'In Review', group: 'review' });
+  });
 });

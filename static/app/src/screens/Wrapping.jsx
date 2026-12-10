@@ -16,7 +16,7 @@ const STATE_LABELS = { done: 'Done', running: 'In progress', waiting: 'Waiting',
  * Wraps a sprint step by step. Opens a cached story directly; with `rebuild`, deletes the cache
  * first. On an error, "Try again" resumes at the step that failed.
  * @param {{ sprint: { id: number, name: string, wrapped: boolean }, rebuild: boolean,
- *   onDone: (story: object) => void, onBack: () => void }} props
+ *   onDone: (data: { story: object, goals: object, actions: object }) => void, onBack: () => void }} props
  */
 export default function Wrapping({ sprint, rebuild, onDone, onBack }) {
   const [current, setCurrent] = useState(0);
@@ -44,9 +44,9 @@ export default function Wrapping({ sprint, rebuild, onDone, onBack }) {
           await wrapStep(sprint.id, STEPS[i].id);
         }
         setCurrent(STEPS.length);
-        const story = await getStory(sprint.id);
-        if (!story) throw new Error('The wrapped story was not saved');
-        onDone(story);
+        const data = await getStory(sprint.id);
+        if (!data) throw new Error('The wrapped story was not saved');
+        onDone(data);
       } catch {
         setFailed(true);
       }

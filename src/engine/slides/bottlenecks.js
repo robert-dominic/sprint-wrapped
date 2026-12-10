@@ -43,6 +43,7 @@ export function bottlenecks(input, ctx) {
         summary: issue.summary,
         assigneeId: issue.assigneeId,
         column,
+        group: ctx.columnGroups.get(column),
         timeMs: ms,
         usualMs: usual,
         label: ctx.duration(ms),

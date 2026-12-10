@@ -1,4 +1,4 @@
-import { sizeText } from '../util/labels.js';
+import { plural } from '../util/plural.js';
 
 /** Thresholds: a candidate qualifies at or above its threshold; its score is value ÷ threshold. */
 export const THRESHOLDS = {
@@ -21,7 +21,7 @@ function wins(r) {
     list.push({
       kind: 'delivery',
       score: d.pct / THRESHOLDS.deliveryPct,
-      text: `The team finished ${d.pct}% of the plan: ${d.finishedItems} of ${sizeText(d.totalItems, 'items')}.`,
+      text: `The team finished ${d.pct}% of the plan: ${d.finishedItems} of ${plural(d.totalItems, 'item')}.`,
     });
   }
   const v = r.velocity;
@@ -30,12 +30,12 @@ function wins(r) {
     list.push({
       kind: 'record',
       score: current / v.usual,
-      text: `A new record: ${sizeText(current, 'items')} finished, against a usual ${v.usual}.`,
+      text: `A new record: ${plural(current, 'item')} finished, against a usual ${v.usual}.`,
     });
   }
   const q = r.quality;
   if (q && !q.zero && q.open === 0) {
-    list.push({ kind: 'allBugsFixed', score: ALL_BUGS_FIXED_SCORE, text: `All ${q.reported} bugs reported this sprint were fixed.` });
+    list.push({ kind: 'allBugsFixed', score: ALL_BUGS_FIXED_SCORE, text: q.reported === 1 ? 'The one bug reported this sprint was fixed.' : `All ${q.reported} bugs reported this sprint were fixed.` });
   }
   if (!r.bottlenecks && r.time) {
     list.push({ kind: 'noBottlenecks', score: NO_BOTTLENECKS_SCORE, text: 'Nothing got stuck: no bottlenecks this sprint.' });
@@ -71,10 +71,10 @@ function problems(r) {
     list.push({
       kind: 'unfinished',
       score: unfinishedPct / THRESHOLDS.unfinishedPct,
-      text: `${sizeText(d.unfinishedItems, 'items')} (${unfinishedPct}%) didn't get finished.`,
+      text: `${plural(d.unfinishedItems, 'item')} (${unfinishedPct}%) didn't get finished.`,
       next: v
-        ? `Plan to the usual pace: about ${sizeText(v.usual, 'items')} next sprint.`
-        : `Plan less next sprint: about ${sizeText(d.finishedItems, 'items')}, what the team finished this time.`,
+        ? `Plan to the usual pace: about ${plural(v.usual, 'item')} next sprint.`
+        : `Plan less next sprint: about ${plural(d.finishedItems, 'item')}, what the team finished this time.`,
     });
   }
   const q = r.quality;
@@ -108,7 +108,7 @@ export function summary(input, ctx) {
     id: 'summary',
     win: win
       ? { kind: win.kind, text: win.text }
-      : { kind: 'shipped', text: `The team shipped ${sizeText(finishedItems, 'items')}.` },
+      : { kind: 'shipped', text: `The team shipped ${plural(finishedItems, 'item')}.` },
     problem: problem ? { kind: problem.kind, text: problem.text } : null,
     nextStep: problem ? { kind: problem.kind, text: problem.next } : { kind: 'keep', text: 'Keep the same plan size.' },
   };

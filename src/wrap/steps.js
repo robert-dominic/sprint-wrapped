@@ -74,7 +74,7 @@ async function trace(projectKey, sprintId) {
   const { board } = await sprintInProject(projectKey, sprintId);
   const [rawColumns, nextSprint, past, hasBugType] = await Promise.all([
     getColumns(board),
-    nextSprintAfter(board.id, sprintId, sprint.completed),
+    nextSprintAfter(board.id, sprintId),
     pastSprints(board.id, sprintId, sprint.completed, allStatuses),
     getHasBugType(projectKey),
   ]);

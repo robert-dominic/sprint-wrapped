@@ -23,30 +23,37 @@ sprint-wrapped/
 │  │  ├─ context.js           shared per-sprint context (window, points info, column times, …)
 │  │  ├─ normalize.js         raw Jira shapes → engine input shape
 │  │  ├─ slides/              one file per slide: overview.js, delivery.js, ...
+│  │  ├─ actions/             suggest.js (prefilled action item), payloads.js (Jira write
+│  │  │                       bodies, ADF, input checks)
 │  │  └─ util/                history.js (statusAt, inSprintAt, timeline), columns.js,
 │  │                          size.js (points rule), people.js, goals.js,
-│  │                          time.js, stats.js, labels.js
+│  │                          time.js, stats.js, labels.js, plural.js
 │  ├─ wrap/                   steps.js (the 4 wrap steps), assemble.js (pure: saved parts →
 │  │                          engine input), chunks.js (pure: splitting big values)
-│  ├─ storage/                cache.js (KVS: stories, wrap parts in chunks; goal answers later)
+│  ├─ actions/                handlers.js (real actions as the user), sample.js (simulated
+│  │                          sample actions), storyItems.js (pure: checks against the story)
+│  ├─ storage/                cache.js (KVS: stories, wrap parts in chunks), actions.js
+│  │                          (action items, reassignments, goal answers), records.js (pure)
 │  └─ sample/                 sampleSprint.js (engine input for the sample story)
 ├─ test/
 │  ├─ engine/                 Vitest tests mirroring src/engine (+ sample.test.js, edgeCases.test.js)
 │  ├─ jira/                   tests for pure helpers in src/jira
-│  ├─ wrap/                   tests for pure helpers in src/wrap
+│  ├─ wrap/ · actions/ · storage/   tests for pure helpers in those folders
 │  └─ fixtures/               builders.js (input builders), edgeCases.js (edge-case sprints),
 │                             jira/ (raw Jira JSON shaped like the documented responses)
 └─ static/app/                FRONTEND (Custom UI, React + Vite)
    └─ src/
       ├─ main.jsx · App.jsx    entry + screen routing (Home → Wrapping → Player)
       ├─ api.js               all invoke() calls in one place
+      ├─ plural.js            display plural ("1 person", "2 items")
       ├─ screens/             Home.jsx, Wrapping.jsx, StoryCheck.jsx (temporary, until
-      │                       the Player in spec 04), Player.jsx
+      │                       the Player), Player.jsx
       ├─ slides/              S01Overview.jsx … S10Summary.jsx
       ├─ ribbon/              engine.js (morph loop), shapes.js (per-slide shapes from data)
       ├─ components/          SlideFrame, SidePanel, Modal, ActionItemModal,
       │                       ReassignModal, PersonCard, Avatar, Button,
-      │                       SprintRow, ProgressBar, Badge (Home)
+      │                       SprintRow, ProgressBar, Badge (Home); check/ (temporary
+      │                       action controls for StoryCheck)
       ├─ styles/              tokens.css (slide colours, type, spacing), base.css,
       │                       home.css (Jira design tokens)
       └─ assets/fonts/        Unbounded, Figtree (bundled files)

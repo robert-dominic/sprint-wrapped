@@ -8,8 +8,9 @@ At the end of a sprint, teams review what happened. Jira records everything (eve
 
 ## The product
 A tab inside a Jira project (next to Summary, Backlog, Board). The team picks a finished sprint, and the app turns its history into a short story of 10 slides, like Spotify Wrapped for a team's work. They watch it together in the sprint review and act on it in place:
-- **Create action item** on a bottleneck: a new work item to fix the cause, assigned to someone, linked to the stuck item, added to the next sprint.
-- **Reassign** unfinished work to another person.
+- **Create action item** on a bottleneck: a new work item (Task, labelled `sprint-wrapped-action`) to fix the cause, prefilled from the bottleneck, assigned to someone, optionally with a due date, linked to the stuck item ("relates to"), added to the next sprint (the active sprint, else the first future one; otherwise it stays in the backlog).
+- **Reassign** unfinished work to another person, seeing how many unfinished items each person already has in the next sprint; an optional note becomes a Jira comment.
+- Both are remembered per wrapped sprint, so reopening the story shows them ("✓ SCRUM-31 created", the new assignee). The sample story's actions are simulated and never touch Jira.
 Both write straight into Jira.
 
 Hackathon theme fit: it uses the team's own Jira history (organizational context) to help them ship the next sprint with confidence.
@@ -43,6 +44,7 @@ A Scrum team (developers, designer, product manager, team lead) in their sprint 
 Side panel lists: added after start · removed after start · all bottlenecks · all unfinished work · bugs this sprint · action items.
 
 ## Calculation rules
+- **Words**: counts always agree with their noun: "1 item", "1 person", "1 day" (`util/plural.js`).
 - **Finished** = the item is in a status whose category is Done when the sprint completed (replayed from its status history; the same rule for past sprints and Home's "X of Y done").
 - **Size**: items lead everywhere: every headline count, velocity, team numbers, bug-fix share and summary sentences are in items. Story points are a secondary detail on Delivery and Unfinished only, shown when at least 80% of the items in the sprint at completion had points ("41 of 52 points", "11 points", plus "N items had no points" when N > 0). Points are taken as they were at the sprint's completion (from the field's history), not today's value.
 - **Sprint length** = sprint start to actual completion.

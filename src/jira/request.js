@@ -5,7 +5,8 @@ import api from '@forge/api';
  * Reads and writes run as the current user. `asApp` is only for read-only board metadata
  * (board configuration), whose board id must come from a board list read as the user.
  * @param {import('@forge/api').Route} path built with the `route` template tag
- * @param {{ method?: 'GET' | 'POST', body?: unknown, asApp?: boolean }} [options]
+ * Success bodies may be empty (201/204 on writes): data is then null.
+ * @param {{ method?: 'GET' | 'POST' | 'PUT', body?: unknown, asApp?: boolean }} [options]
  * @returns {Promise<{ ok: true, data: any } | { ok: false, status: number, message: string }>}
  */
 export async function tryRequest(path, { method = 'GET', body, asApp = false } = {}) {
@@ -15,7 +16,10 @@ export async function tryRequest(path, { method = 'GET', body, asApp = false } =
     headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  if (res.ok) return { ok: true, data: await res.json() };
+  if (res.ok) {
+    const text = await res.text();
+    return { ok: true, data: text ? JSON.parse(text) : null };
+  }
   return { ok: false, status: res.status, message: await res.text() };
 }
 
@@ -37,7 +41,7 @@ export function jiraError(path, { status, message }) {
  * Calls a Jira route and returns the parsed JSON; logs and throws on an error status,
  * so callers (and the frontend) see a failure instead of empty data.
  * @param {import('@forge/api').Route} path
- * @param {{ method?: 'GET' | 'POST', body?: unknown, asApp?: boolean }} [options]
+ * @param {{ method?: 'GET' | 'POST' | 'PUT', body?: unknown, asApp?: boolean }} [options]
  * @returns {Promise<any>}
  */
 export async function requestJson(path, options) {

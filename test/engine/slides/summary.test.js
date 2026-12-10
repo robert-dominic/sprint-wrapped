@@ -47,6 +47,7 @@ describe('summary', () => {
 
   it('celebrates all bugs fixed and no bottlenecks', () => {
     expect(run({ quality: { reported: 3, fixed: 3, open: 0 }, time: time(10) }).win.kind).toBe('allBugsFixed');
+    expect(run({ quality: { reported: 1, fixed: 1, open: 0 }, time: time(10) }).win.text).toBe('The one bug reported this sprint was fixed.');
     expect(run({ time: time(10) }).win.kind).toBe('noBottlenecks');
   });
 

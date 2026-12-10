@@ -48,3 +48,10 @@ export const bugsInWindowJql = (projectKey, startIso, endIso) =>
  * @param {string[]} keys
  */
 export const keysJql = (keys) => `key in (${keys.map(quote).join(', ')}) ORDER BY key`;
+
+/**
+ * Unfinished items in a sprint, without sub-tasks (to count each person's load).
+ * @param {number | string} sprintId
+ */
+export const openItemsJql = (sprintId) =>
+  `sprint = ${Number(sprintId)} AND statusCategory != Done AND issuetype not in subTaskIssueTypes()`;

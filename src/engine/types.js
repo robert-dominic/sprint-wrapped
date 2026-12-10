@@ -82,8 +82,6 @@
  * @property {PastSprint[]} pastSprints
  */
 
-/** @typedef {'points' | 'items'} Unit used only by sizeText */
-
 /**
  * @typedef {Object} PointsInfo story points are secondary; shown only when reliable
  * @property {boolean} reliable >= 80% of items at completion had points
@@ -153,6 +151,7 @@
  * @property {string} summary
  * @property {string | null} assigneeId
  * @property {string} column
+ * @property {TimeGroup} group waiting / working / review
  * @property {number} timeMs
  * @property {number} usualMs
  * @property {string} label e.g. "6 days"
@@ -211,6 +210,7 @@
  * @property {string | null} [typicalFixLabel]
  * @property {number | null} [bugFixPct] whole number, finished Bug items ÷ finished items
  * @property {number | null} [previousPct]
+ * @property {Array<{ key: string, summary: string, priority: string | null, assigneeId: string | null, status: 'fixed' | 'open', doneAt: string | null }>} [all] every reported bug, oldest first
  * @property {Array<{ key: string, summary: string, priority: string | null, assigneeId: string | null, created: string }>} [openList]
  */
 

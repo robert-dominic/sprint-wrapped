@@ -58,6 +58,23 @@ export async function probeSprints(boardId) {
 }
 
 /**
+ * All sprints of a board in the given states, in Jira's board order (state, then backlog position).
+ * @param {number} boardId
+ * @param {string} [state]
+ * @returns {Promise<Sprint[]>}
+ */
+async function listSprintsInBoardOrder(boardId, state) {
+  const all = [];
+  let startAt = 0;
+  for (;;) {
+    const { sprints, isLast } = await listSprints(boardId, { startAt, state });
+    all.push(...sprints);
+    if (isLast) return all;
+    startAt += sprints.length;
+  }
+}
+
+/**
  * All sprints of a board in the given states, newest first (by start date, then id).
  * Jira can't sort by date, so every page is read; sprint pages are small and cheap.
  * @param {number} boardId
@@ -65,14 +82,7 @@ export async function probeSprints(boardId) {
  * @returns {Promise<Sprint[]>}
  */
 export async function listAllSprints(boardId, state = 'active,closed') {
-  const all = [];
-  let startAt = 0;
-  for (;;) {
-    const { sprints, isLast } = await listSprints(boardId, { startAt, state });
-    all.push(...sprints);
-    if (isLast) break;
-    startAt += sprints.length;
-  }
+  const all = await listSprintsInBoardOrder(boardId, state);
   const time = (s) => (s.start ? Date.parse(s.start) : 0);
   return all.sort((a, b) => time(b) - time(a) || b.id - a.id);
 }
@@ -101,14 +111,14 @@ export async function getSprintCounts(sprint, statuses) {
 }
 
 /**
- * The sprint after a completed one on the same board (started at or after the completion, else a
- * future sprint), or null.
+ * The sprint after this one on the same board: an active sprint (not this one), else the first
+ * future sprint in board order, else null.
  * @param {number} boardId
  * @param {number} sprintId
- * @param {string} completedIso
+ * @returns {Promise<{ id: number, name: string } | null>}
  */
-export async function nextSprintAfter(boardId, sprintId, completedIso) {
-  return pickNextSprint(await listAllSprints(boardId, 'active,closed,future'), sprintId, completedIso);
+export async function nextSprintAfter(boardId, sprintId) {
+  return pickNextSprint(await listSprintsInBoardOrder(boardId, 'active,future'), sprintId);
 }
 
 /**

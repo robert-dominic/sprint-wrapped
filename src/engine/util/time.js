@@ -1,3 +1,5 @@
+import { plural } from './plural.js';
+
 export const MINUTE_MS = 60 * 1000;
 export const HOUR_MS = 60 * MINUTE_MS;
 export const DAY_MS = 24 * HOUR_MS;
@@ -50,5 +52,5 @@ export function durationLabel(ms, sprintLengthMs) {
   const [size, word] =
     sprintLengthMs >= 2 * DAY_MS ? [DAY_MS, 'day'] : sprintLengthMs >= 2 * HOUR_MS ? [HOUR_MS, 'hour'] : [MINUTE_MS, 'minute'];
   const value = Math.round((ms / size) * 10) / 10;
-  return `${value} ${value === 1 ? word : `${word}s`}`;
+  return plural(value, word);
 }

@@ -3,20 +3,15 @@
 const ms = (iso) => (iso ? Date.parse(iso) : null);
 
 /**
- * The sprint after a completed one: the earliest sprint that started at or after the completion,
- * else the first future sprint (Jira order). null when there is none.
- * @param {Array<{ id: number, name: string, state: string, start: string | null }>} sprints
+ * The sprint after a completed one: never the sprint itself or a closed (earlier) sprint.
+ * An active sprint first, else the first future sprint, both in the board's order; null if none.
+ * @param {Array<{ id: number, name: string, state: string }>} sprints in Jira's board order
  * @param {number | string} currentId
- * @param {string} completedIso
  * @returns {{ id: number, name: string } | null}
  */
-export function pickNextSprint(sprints, currentId, completedIso) {
-  const completed = ms(completedIso);
-  const others = sprints.filter((s) => String(s.id) !== String(currentId));
-  const started = others
-    .filter((s) => s.start && ms(s.start) >= completed)
-    .sort((a, b) => ms(a.start) - ms(b.start));
-  const next = started[0] ?? others.find((s) => s.state === 'future');
+export function pickNextSprint(sprints, currentId) {
+  const open = sprints.filter((s) => String(s.id) !== String(currentId) && s.state !== 'closed');
+  const next = open.find((s) => s.state === 'active') ?? open.find((s) => s.state === 'future');
   return next ? { id: next.id, name: next.name } : null;
 }
 

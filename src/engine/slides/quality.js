@@ -37,6 +37,16 @@ export function quality(input, ctx) {
     typicalFixLabel: typicalFixMs == null ? null : ctx.duration(typicalFixMs),
     bugFixPct: finished.length > 0 ? Math.round((bugsFinished / finished.length) * 100) : null,
     previousPct: previous == null ? null : Math.round(previous * 100),
+    all: [...reported]
+      .sort((a, b) => toMs(a.created) - toMs(b.created) || a.key.localeCompare(b.key))
+      .map(({ key, summary, priority, assigneeId, doneAt }) => ({
+        key,
+        summary,
+        priority,
+        assigneeId,
+        status: isFixed({ doneAt }) ? 'fixed' : 'open',
+        doneAt: isFixed({ doneAt }) ? doneAt : null,
+      })),
     openList: open
       .sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority) || toMs(a.created) - toMs(b.created))
       .map(({ key, summary, priority, assigneeId, created }) => ({ key, summary, priority, assigneeId, created })),

@@ -38,8 +38,8 @@ export function unfinished(input, ctx) {
   const addedCount = items.filter((i) => i.addedMidSprint).length;
   const neverCount = open.filter((i) => neverStarted(i, ctx)).length;
   const candidates = [
-    { kind: 'added', count: addedCount, text: `${addedCount} of the ${total} were added mid-sprint` },
-    { kind: 'neverStarted', count: neverCount, text: `${neverCount} never started` },
+    { kind: 'added', count: addedCount, text: total === 1 ? 'It was added mid-sprint' : `${addedCount} of the ${total} ${addedCount === 1 ? 'was' : 'were'} added mid-sprint` },
+    { kind: 'neverStarted', count: neverCount, text: total === 1 ? 'It never started' : `${neverCount} never started` },
   ].filter((c) => c.count > 0 && c.count * 2 >= total);
   const strongest = candidates.reduce((best, c) => (!best || c.count > best.count ? c : best), null);
 

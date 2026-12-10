@@ -1,3 +1,4 @@
+import { plural } from '../util/plural.js';
 import { toMs } from '../util/history.js';
 import { median } from '../util/stats.js';
 
@@ -26,7 +27,6 @@ export function velocity(input, ctx) {
   const usual = median(past.map(valueOf));
   const from = Math.round(usual);
   const to = Math.round(Math.max(usual, current));
-  const word = 'items';
 
   return {
     id: 'velocity',
@@ -36,6 +36,6 @@ export function velocity(input, ctx) {
     ],
     usual,
     record: past.every((p) => current > valueOf(p)),
-    tip: { from, to, text: from === to ? `Plan about ${from} ${word}` : `Plan about ${from} to ${to} ${word}` },
+    tip: { from, to, text: from === to ? `Plan about ${plural(from, 'item')}` : `Plan about ${from} to ${plural(to, 'item')}` },
   };
 }
