@@ -36,24 +36,25 @@ describe('team', () => {
   const byId = Object.fromEntries(slide.people.map((p) => [p.id, p]));
 
   it('counts each metric per person', () => {
-    expect(byId.u1.metrics).toEqual({ finishedSize: 5, reviews: 0, bugsFixed: 0, comments: 2, organizing: 0 });
-    expect(byId.u2.metrics).toEqual({ finishedSize: 3, reviews: 1, bugsFixed: 1, comments: 0, organizing: 0 });
-    expect(byId.u3.metrics).toEqual({ finishedSize: 0, reviews: 0, bugsFixed: 0, comments: 0, organizing: 4 });
+    expect(byId.u1.metrics).toEqual({ finished: 1, reviews: 0, bugsFixed: 0, comments: 2, organizing: 0 });
+    expect(byId.u2.metrics).toEqual({ finished: 1, reviews: 1, bugsFixed: 1, comments: 0, organizing: 0 });
+    expect(byId.u3.metrics).toEqual({ finished: 0, reviews: 0, bugsFixed: 0, comments: 0, organizing: 4 });
   });
 
   it('does not count a move out of review by the item’s own assignee as a review', () => {
     expect(byId.u2.metrics.reviews).toBe(1);
   });
 
-  it('gives awards to the best, and the standout where each person ranks highest', () => {
+  it('gives awards to the best (ties alphabetical), and the standout where each person ranks highest (ties by metric order)', () => {
     expect(slide.awards).toEqual([
-      { id: 'finisher', label: 'Finisher', personId: 'u1', value: 5 },
+      { id: 'finisher', label: 'Finisher', personId: 'u1', value: 1 },
       { id: 'unblocker', label: 'Unblocker', personId: 'u2', value: 1 },
       { id: 'bugSquasher', label: 'Bug squasher', personId: 'u2', value: 1 },
       { id: 'organizer', label: 'Organizer', personId: 'u3', value: 4 },
     ]);
-    expect(byId.u1.standout).toEqual({ metric: 'finishedSize', value: 5 });
-    expect(byId.u2.standout).toEqual({ metric: 'reviews', value: 1 });
+    expect(byId.u1.standout).toEqual({ metric: 'finished', value: 1 });
+    expect(byId.u2.standout).toEqual({ metric: 'finished', value: 1 });
+    expect(byId.u3.standout).toEqual({ metric: 'organizing', value: 4 });
     expect(byId.u2.awards).toEqual(['unblocker', 'bugSquasher']);
     expect(slide.people.map((p) => p.id)).toEqual(['u1', 'u2', 'u3']);
   });

@@ -1,0 +1,1 @@
+{ "id": 4, "self": "https://example.atlassian.net/rest/agile/1.0/sprint/4", "state": "closed", "name": "Sprint 4", "startDate": "2026-11-23T09:00:00.000Z", "endDate": "2026-12-07T09:00:00.000Z", "completeDate": "2026-12-06T17:00:00.000Z", "createdDate": "2026-11-20T09:00:00.000Z", "originBoardId": 1, "goal": "Ship login\nFix payments" }

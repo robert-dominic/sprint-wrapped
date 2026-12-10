@@ -30,10 +30,18 @@
   - Sprint boards: don't decide by board type or the `/board/{id}/features` API (it missed sprints on a team-managed `simple` board, and needs board admin). A board supports sprints when `GET /rest/agile/1.0/board/{id}/sprint` answers 200; Jira answers 400 "does not support sprints" for Kanban. Any other failure is an error.
   - The `jira:projectPage` context has `extension.project.key` (and `extension.board.id` / `.type` in Jira Software). Prefer that board when it supports sprints.
   - The agile sprint list is ordered by state and backlog position, not date: read every page and sort newest-first by start date ourselves.
-  - Home's "X of Y done" counts work items in the sprint (`sprint = <id>`, sub-tasks excluded) by their current status category.
-  - Issues in a sprint come from JQL search (`GET /rest/api/3/search/jql` with `sprint = <id>`). The agile `GET /rest/agile/1.0/sprint/{id}/issue` is deprecated and not available to new apps.
+  - Home's "X of Y done" and past sprints' finished counts use the status **at that sprint's completion** (closed sprints), replayed from status changelogs; active sprints use the current status. Sub-tasks are excluded (`issuetype not in subTaskIssueTypes()`).
+  - Issues in a sprint come from JQL search (`POST /rest/api/3/search/jql`, nextPageToken). The agile `GET /rest/agile/1.0/sprint/{id}/issue` is deprecated and not available to new apps. `sprint = <id>` misses items removed mid-sprint: project items updated since the start that aren't in the sprint now are checked against their Sprint field history.
+  - Changelogs come from `POST /rest/api/3/changelog/bulkfetch` (up to 1000 issues and 10 field ids per call, paginated with nextPageToken), filtered to status, assignee, the Sprint field and the points field(s). Not from search `expand=changelog`, which truncates long histories.
+  - Status categories come from `GET /rest/api/3/status` (every status of the site, so items from other projects resolve too). The Bug type comes from `GET /rest/api/3/project/{key}/statuses`. Points and Sprint field ids come from `GET /rest/api/3/field` (Sprint: schema `com.pyxis.greenhopper.jira:gh-sprint`; points: number fields named "Story point estimate" / "Story Points"), cached in KVS for a day.
+  - `statusCategoryChangedDate` isn't documented as a JQL field, and wouldn't count reopened items correctly, so completion-time counts replay changelogs instead.
+  - A sprint id from the frontend is trusted only after reading the sprint as the user and finding its board in the project's board list (also read as the user).
 - **Limits:** resolvers time out after 25 s. Batch requests, request only the fields we need, paginate carefully. If a large sprint risks the limit, the spec will move work to an async job.
 - **Storage:** Forge storage (KVS, `@forge/kvs`, backend only; there is no frontend storage API) caches a wrapped sprint's story and the team's Hit/Missed goal answers. Key by sprint id.
+  - Keys: `story:{sprintId}` (head with `version` and `parts`) + `story:{sprintId}:{n}` pieces; `wrap:{sprintId}:read|trace` for a wrap in progress (deleted when the story is saved); `meta:fields`.
+  - KVS values are limited to 240 KiB, so JSON is stored as text in pieces of 60 000 characters (`src/wrap/chunks.js`).
+  - Bump `STORY_VERSION` in `src/storage/cache.js` whenever the story shape changes; older cached stories then count as not wrapped.
+- **Wrap flow:** four resolver calls in sequence (`wrapStep` with `read`, `trace`, `bottlenecks`, `highlights`), each well inside the 25 s limit. Each logs `wrapStep { sprintId, step, ms, count }`.
 - Calculate on demand when the tab opens. Don't depend on the sprint-closed event; it is unreliable.
 
 ## Permissions (manifest scopes)

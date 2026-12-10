@@ -1,0 +1,14 @@
+{
+  "issueChangeLogs": [
+    { "issueId": "10001", "changeHistories": [
+      { "id": "102", "author": { "accountId": "u1", "displayName": "Jane", "accountType": "atlassian" }, "created": "2026-11-24T09:00:00.000+0000",
+        "items": [{ "field": "status", "fieldId": "status", "fieldtype": "jira", "from": "10000", "fromString": "To Do", "to": "3", "toString": "In Progress" }] },
+      { "id": "104", "author": { "accountId": "u2", "displayName": "Tom", "accountType": "atlassian" }, "created": "2026-11-26T09:00:00.000+0000",
+        "items": [{ "field": "assignee", "fieldId": "assignee", "fieldtype": "jira", "from": "u1", "fromString": "Jane", "to": "u2", "toString": "Tom" }] },
+      { "id": "103", "author": { "accountId": "u2", "displayName": "Tom", "accountType": "atlassian" }, "created": "2026-11-25T09:00:00.000+0000",
+        "items": [{ "field": "status", "fieldId": "status", "fieldtype": "jira", "from": "3", "fromString": "In Progress", "to": "10001", "toString": "Done" }] },
+      { "id": "105", "created": "2026-12-08T09:00:00.000+0000",
+        "items": [{ "field": "assignee", "fieldId": "assignee", "fieldtype": "jira", "from": "u2", "fromString": "Tom", "to": null, "toString": null }] }
+    ] }
+  ]
+}

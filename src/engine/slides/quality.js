@@ -1,5 +1,5 @@
 import { toMs } from '../util/history.js';
-import { median, sum } from '../util/stats.js';
+import { median } from '../util/stats.js';
 
 const PRIORITY_ORDER = ['highest', 'blocker', 'critical', 'high', 'major', 'medium', 'low', 'minor', 'lowest', 'trivial'];
 const priorityRank = (p) => {
@@ -25,8 +25,7 @@ export function quality(input, ctx) {
   const typicalFixMs = median(fixed.map((b) => toMs(b.doneAt) - toMs(b.created)));
 
   const finished = ctx.atEnd.filter((i) => ctx.isDoneAt(i, ctx.end));
-  const finishedSize = sum(finished.map(ctx.size));
-  const bugSize = sum(finished.filter((i) => i.isBug).map(ctx.size));
+  const bugsFinished = finished.filter((i) => i.isBug).length;
   const previous = input.pastSprints[0]?.bugFixShare;
 
   return {
@@ -36,7 +35,7 @@ export function quality(input, ctx) {
     open: open.length,
     typicalFixMs,
     typicalFixLabel: typicalFixMs == null ? null : ctx.duration(typicalFixMs),
-    bugFixPct: finishedSize > 0 ? Math.round((bugSize / finishedSize) * 100) : null,
+    bugFixPct: finished.length > 0 ? Math.round((bugsFinished / finished.length) * 100) : null,
     previousPct: previous == null ? null : Math.round(previous * 100),
     openList: open
       .sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority) || toMs(a.created) - toMs(b.created))

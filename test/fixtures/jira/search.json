@@ -1,0 +1,26 @@
+{
+  "issues": [
+    { "id": "10001", "key": "SCRUM-1", "fields": {
+      "summary": "Login page", "issuetype": { "name": "Story", "subtask": false },
+      "status": { "id": "10001", "name": "Done", "statusCategory": { "key": "done" } },
+      "assignee": { "accountId": "u2", "displayName": "Tom", "accountType": "atlassian", "avatarUrls": { "48x48": "https://avatar/u2" } },
+      "creator": { "accountId": "u1", "displayName": "Jane", "accountType": "atlassian", "avatarUrls": { "48x48": "https://avatar/u1" } },
+      "created": "2026-11-20T10:00:00.000+0000", "priority": { "name": "Medium" },
+      "customfield_10016": 5, "customfield_10020": [{ "id": 4, "name": "Sprint 4", "state": "closed" }],
+      "comment": { "comments": [
+        { "id": "1", "author": { "accountId": "u3", "displayName": "Ada", "accountType": "atlassian" }, "created": "2026-11-24T12:00:00.000+0000" },
+        { "id": "2", "created": "2026-11-25T12:00:00.000+0000" }
+      ], "total": 2, "maxResults": 2, "startAt": 0 } } },
+    { "id": "10002", "key": "SCRUM-2", "fields": {
+      "summary": "Write tests", "issuetype": { "name": "Subtask", "subtask": true },
+      "status": { "id": "10000", "name": "To Do", "statusCategory": { "key": "new" } },
+      "assignee": null, "creator": { "accountId": "u1", "displayName": "Jane", "accountType": "atlassian" },
+      "created": "2026-11-23T10:00:00.000+0000", "customfield_10016": null, "comment": { "comments": [] } } },
+    { "id": "10003", "key": "SCRUM-3", "fields": {
+      "summary": "Crash on save", "issuetype": { "name": "Bug", "subtask": false },
+      "status": { "id": "10000", "name": "To Do", "statusCategory": { "key": "new" } },
+      "assignee": null, "creator": { "accountId": "bot1", "displayName": "Automation for Jira", "accountType": "app" },
+      "created": "2026-11-24T08:00:00.000+0000", "comment": { "comments": [] } } }
+  ],
+  "isLast": true
+}

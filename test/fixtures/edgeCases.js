@@ -11,7 +11,6 @@ const pastSprint = (n, ago) => ({
   start: at(-24 * (ago + 10)),
   completed: at(-24 * ago),
   finished: 5,
-  finishedPoints: 10,
   bugFixShare: null,
 });
 

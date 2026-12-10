@@ -23,7 +23,7 @@ describe('buildStory', () => {
       days: 10,
       length: { value: 10, unit: 'days' },
       range: 'Jan 5 – Jan 15',
-      unit: 'items',
+      points: { reliable: false, coverage: 0, missing: 1 },
       people: [{ id: 'u1', name: 'Ann', avatarUrl: null }],
     });
   });

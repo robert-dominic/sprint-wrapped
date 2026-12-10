@@ -1,5 +1,5 @@
 import { route } from '@forge/api';
-import { getJson } from './request.js';
+import { getJson, requestJson } from './request.js';
 import { probeSprints } from './sprints.js';
 import { preferBoard, pickSprintBoard } from './boardRules.js';
 
@@ -8,7 +8,7 @@ import { preferBoard, pickSprintBoard } from './boardRules.js';
  * @param {string} projectKey
  * @returns {Promise<import('./boardRules.js').Board[]>}
  */
-async function listBoards(projectKey) {
+export async function listBoards(projectKey) {
   const boards = [];
   let startAt = 0;
   for (;;) {
@@ -44,4 +44,28 @@ export async function getSprintBoardForProject(projectKey, contextBoardId) {
     probes: probes.map((p) => `${p.board.id}:${p.board.type} supported=${p.supported} hasSprints=${p.hasSprints}`),
   });
   return pickSprintBoard(probes);
+}
+
+/**
+ * A project board the viewer can see, or an error: the board list is read as the user, so a board
+ * found there is one the viewer may read. Required before any asApp board metadata read.
+ * @param {string} projectKey
+ * @param {number | string} boardId
+ * @returns {Promise<import('./boardRules.js').Board>}
+ */
+export async function getVisibleBoard(projectKey, boardId) {
+  const board = (await listBoards(projectKey)).find((b) => String(b.id) === String(boardId));
+  if (!board) throw new Error(`Board ${boardId} is not a board of ${projectKey} that you can see`);
+  return board;
+}
+
+/**
+ * A board's columns (left → right) with their status ids, read as the app: board configuration
+ * needs board-admin rights as a user. Only pass a board from getVisibleBoard.
+ * @param {import('./boardRules.js').Board} board
+ * @returns {Promise<Array<{ name: string, statuses: Array<{ id: string }> }>>}
+ */
+export async function getColumns(board) {
+  const config = await requestJson(route`/rest/agile/1.0/board/${board.id}/configuration`, { asApp: true });
+  return config.columnConfig?.columns ?? [];
 }

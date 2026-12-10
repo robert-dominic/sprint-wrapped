@@ -1,0 +1,7 @@
+{
+  "issues": [
+    { "id": "20001", "key": "SCRUM-3", "fields": { "summary": "Crash on save", "status": { "id": "10001", "name": "Done", "statusCategory": { "key": "done" } }, "created": "2026-11-24T08:00:00.000+0000", "priority": { "name": "High" }, "assignee": { "accountId": "u3" } } },
+    { "id": "20002", "key": "SCRUM-8", "fields": { "summary": "Typo", "status": { "id": "10001", "name": "Done", "statusCategory": { "key": "done" } }, "created": "2026-11-30T08:00:00.000+0000", "priority": null, "assignee": null } },
+    { "id": "20003", "key": "SCRUM-9", "fields": { "summary": "Before the sprint", "status": { "id": "10000", "name": "To Do", "statusCategory": { "key": "new" } }, "created": "2026-11-22T20:00:00.000+0000", "priority": null, "assignee": null } }
+  ]
+}

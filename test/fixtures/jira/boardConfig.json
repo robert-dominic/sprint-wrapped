@@ -1,0 +1,11 @@
+{
+  "id": 1, "name": "SCRUM board",
+  "columnConfig": { "columns": [
+    { "name": "To Do", "statuses": [{ "id": "10000", "self": "x" }] },
+    { "name": "In Progress", "statuses": [{ "id": "3", "self": "x" }] },
+    { "name": "In Review", "statuses": [{ "id": "10002", "self": "x" }] },
+    { "name": "Done", "statuses": [{ "id": "10001", "self": "x" }] },
+    { "name": "Unmapped", "statuses": [] }
+  ], "constraintType": "issueCount" },
+  "estimation": { "type": "field", "field": { "fieldId": "customfield_10016", "displayName": "Story point estimate" } }
+}

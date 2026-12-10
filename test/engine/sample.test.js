@@ -23,9 +23,9 @@ describe('sample sprint reproduces the designer prototype', () => {
     expect(slide('overview').people.map((p) => p.name)).toEqual(['Ada', 'Jane', 'Kofi', 'Sam', 'Tom']);
   });
 
-  it('delivery: 79%, 41 of 52 points, 18 of 22 items', () => {
+  it('delivery: 18 of 22 items (82%), with 41 of 52 points as the detail', () => {
     expect(slide('delivery')).toMatchObject({
-      unit: 'points', pct: 79, finishedSize: 41, totalSize: 52, unfinishedSize: 11, finishedItems: 18, totalItems: 22,
+      pct: 82, finishedItems: 18, unfinishedItems: 4, totalItems: 22, points: { finished: 41, total: 52, missingCount: 0 },
     });
   });
 
@@ -53,7 +53,8 @@ describe('sample sprint reproduces the designer prototype', () => {
 
   it('unfinished: 4 items, 11 points, 3 to Sprint 5, 1 to Backlog, 3 of 4 added mid-sprint', () => {
     expect(slide('unfinished')).toMatchObject({
-      totalSize: 11,
+      count: 4,
+      points: { total: 11, missingCount: 0 },
       toNext: 3,
       toBacklog: 1,
       nextSprintName: 'Sprint 5',
@@ -62,16 +63,11 @@ describe('sample sprint reproduces the designer prototype', () => {
     expect(slide('unfinished').items).toHaveLength(4);
   });
 
-  it('velocity: in the story unit (points), a record above the usual', () => {
+  it('velocity: past 10, 14, 12 → this sprint 18 items, usual 12, record', () => {
     const v = slide('velocity');
-    expect(v.series.map((s) => s.value)).toEqual([25, 33, 29, 41]);
-    expect(v).toMatchObject({ unit: 'points', usual: 29, record: true });
-    expect(v.tip.text).toBe('Plan about 29 to 41 points');
-  });
-
-  it('velocity in items would match the prototype (10, 14, 12 → 18)', () => {
-    const past = sampleSprint.pastSprints.slice(0, 3).reverse().map((p) => p.finished);
-    expect([...past, slide('delivery').finishedItems]).toEqual([10, 14, 12, 18]);
+    expect(v.series.map((s) => s.value)).toEqual([10, 14, 12, 18]);
+    expect(v).toMatchObject({ usual: 12, record: true });
+    expect(v.tip.text).toBe('Plan about 12 to 18 items');
   });
 
   it('quality: 7 reported, 5 fixed, typical fix 1.5 days, 28% bug-fix share, previous 15%', () => {

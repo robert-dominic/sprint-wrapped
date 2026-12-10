@@ -29,7 +29,7 @@ describe('quality', () => {
       open: 2,
       typicalFixMs: 24 * 60 * 60 * 1000,
       typicalFixLabel: '1 day',
-      bugFixPct: 25,
+      bugFixPct: 50,
       previousPct: 15,
     });
   });

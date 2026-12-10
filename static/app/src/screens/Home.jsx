@@ -5,7 +5,7 @@ import '../styles/home.css';
 
 /**
  * Sprint list. States: loading · error · no Scrum board · no finished sprints · list.
- * @param {{ onOpenSprint: (id: number) => void, onOpenSample: () => void }} props
+ * @param {{ onOpenSprint: (sprint: { id: number, name: string, wrapped: boolean }) => void, onOpenSample: () => void }} props
  */
 export default function Home({ onOpenSprint, onOpenSample }) {
   const [status, setStatus] = useState('loading');

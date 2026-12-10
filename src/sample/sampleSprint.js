@@ -137,13 +137,12 @@ const bug = (key, summary, createdH, fixHours, priority, assignee) => ({
   assigneeId: assignee,
 });
 
-const pastSprint = (id, name, startDay, days, finished, finishedPoints, bugFixShare) => ({
+const pastSprint = (id, name, startDay, days, finished, bugFixShare) => ({
   id,
   name,
   start: new Date(START + startDay * 86400000).toISOString(),
   completed: new Date(START + (startDay + days) * 86400000).toISOString(),
   finished,
-  finishedPoints,
   bugFixShare,
 });
 
@@ -190,9 +189,9 @@ export const sampleSprint = {
     bug('SCRUM-31', 'Refund total off by a cent', 290, null, 'High', 'ada'),
   ],
   pastSprints: [
-    pastSprint(3, 'Sprint 3', -14, 14, 12, 29, 0.15),
-    pastSprint(2, 'Sprint 2', -28, 14, 14, 33, 0.2),
-    pastSprint(1, 'Sprint 1', -42, 14, 10, 25, 0.1),
-    pastSprint(0, 'Sprint 0', -47, 5, 4, 8, null),
+    pastSprint(3, 'Sprint 3', -14, 14, 12, 0.15),
+    pastSprint(2, 'Sprint 2', -28, 14, 14, 0.2),
+    pastSprint(1, 'Sprint 1', -42, 14, 10, 0.1),
+    pastSprint(0, 'Sprint 0', -47, 5, 4, null),
   ],
 };

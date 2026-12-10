@@ -14,14 +14,14 @@ const ALL_BUGS_FIXED_SCORE = 1.1;
 const NO_BOTTLENECKS_SCORE = 1;
 
 /** Win candidates from the other slides' results. */
-function wins(r, unit) {
+function wins(r) {
   const list = [];
   const d = r.delivery;
   if (d && d.pct >= THRESHOLDS.deliveryPct) {
     list.push({
       kind: 'delivery',
       score: d.pct / THRESHOLDS.deliveryPct,
-      text: `The team finished ${d.pct}% of the plan: ${d.finishedSize} of ${sizeText(d.totalSize, unit)}.`,
+      text: `The team finished ${d.pct}% of the plan: ${d.finishedItems} of ${sizeText(d.totalItems, 'items')}.`,
     });
   }
   const v = r.velocity;
@@ -30,7 +30,7 @@ function wins(r, unit) {
     list.push({
       kind: 'record',
       score: current / v.usual,
-      text: `A new record: ${sizeText(current, unit)} finished, against a usual ${v.usual}.`,
+      text: `A new record: ${sizeText(current, 'items')} finished, against a usual ${v.usual}.`,
     });
   }
   const q = r.quality;
@@ -44,7 +44,7 @@ function wins(r, unit) {
 }
 
 /** Problem candidates, each with the next step that answers it. */
-function problems(r, unit) {
+function problems(r) {
   const list = [];
   const review = r.time?.groups.find((g) => g.id === 'review');
   if (review && review.pct >= THRESHOLDS.reviewPct) {
@@ -65,16 +65,16 @@ function problems(r, unit) {
     });
   }
   const d = r.delivery;
-  const unfinishedPct = d && d.totalSize > 0 ? Math.round((d.unfinishedSize / d.totalSize) * 100) : 0;
+  const unfinishedPct = d ? 100 - d.pct : 0;
   if (unfinishedPct >= THRESHOLDS.unfinishedPct) {
     const v = r.velocity;
     list.push({
       kind: 'unfinished',
       score: unfinishedPct / THRESHOLDS.unfinishedPct,
-      text: `${sizeText(d.unfinishedSize, unit)} (${unfinishedPct}%) didn't get finished.`,
+      text: `${sizeText(d.unfinishedItems, 'items')} (${unfinishedPct}%) didn't get finished.`,
       next: v
-        ? `Plan to the usual pace: about ${sizeText(v.usual, unit)} next sprint.`
-        : `Plan less next sprint: about ${sizeText(d.finishedSize, unit)}, what the team finished this time.`,
+        ? `Plan to the usual pace: about ${sizeText(v.usual, 'items')} next sprint.`
+        : `Plan less next sprint: about ${sizeText(d.finishedItems, 'items')}, what the team finished this time.`,
     });
   }
   const q = r.quality;
@@ -101,8 +101,8 @@ const strongest = (list) => list.reduce((best, c) => (!best || c.score > best.sc
  */
 export function summary(input, ctx) {
   const r = ctx.results;
-  const win = strongest(wins(r, ctx.unit));
-  const problem = strongest(problems(r, ctx.unit));
+  const win = strongest(wins(r));
+  const problem = strongest(problems(r));
   const finishedItems = r.delivery?.finishedItems ?? 0;
   return {
     id: 'summary',

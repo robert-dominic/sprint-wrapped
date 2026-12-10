@@ -3,5 +3,5 @@ Pure logic: raw sprint data in, story out. No Forge or network imports; every fu
 - `types.js`: the input shape and every slide's output (JSDoc)
 - `context.js`: per-sprint context shared by the slides
 - `slides/`: one file per slide, each `(input, ctx) => slideData | null`
-- `util/`: history replay, columns, unit rule, people, goals, time, stats, labels
+- `util/`: history replay, columns, points rule, people, goals, time, stats, labels
 - `normalize.js` (spec 03): raw Jira shapes → engine input shape

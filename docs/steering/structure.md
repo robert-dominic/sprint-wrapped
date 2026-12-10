@@ -11,30 +11,37 @@ sprint-wrapped/
 │  └─ design/                 designer prototype, brief, Figma link
 ├─ src/                       BACKEND (runs on Forge)
 │  ├─ index.js                resolver definitions only (thin)
-│  ├─ jira/                   one file per Jira concern: boards.js, sprints.js,
-│  │                          issues.js, fields.js, actions.js (create/assign/comment),
-│  │                          request.js (getJson as user), limit.js (concurrency),
-│  │                          boardRules.js (pure: picking the sprint board)
+│  ├─ jira/                   one file per Jira concern: boards.js (+ columns, asApp),
+│  │                          sprints.js, issues.js (sprint items, bugs), meta.js
+│  │                          (statuses, fields, Bug type), search.js (JQL search),
+│  │                          changelogs.js (bulk changelogs), actions.js (create/assign/
+│  │                          comment, later), request.js (Jira calls), limit.js (concurrency);
+│  │                          pure: boardRules.js, sprintRules.js, fieldRules.js, jql.js
 │  ├─ engine/                 PURE logic: raw sprint data in → story out
 │  │  ├─ index.js             buildStory(input) → { sprint, slides[] }
 │  │  ├─ types.js             JSDoc: engine input shape + every slide's output
-│  │  ├─ context.js           shared per-sprint context (window, unit, column times, …)
-│  │  ├─ normalize.js         raw Jira shapes → engine input shape (spec 03)
+│  │  ├─ context.js           shared per-sprint context (window, points info, column times, …)
+│  │  ├─ normalize.js         raw Jira shapes → engine input shape
 │  │  ├─ slides/              one file per slide: overview.js, delivery.js, ...
 │  │  └─ util/                history.js (statusAt, inSprintAt, timeline), columns.js,
-│  │                          size.js (unit rule), people.js, goals.js,
+│  │                          size.js (points rule), people.js, goals.js,
 │  │                          time.js, stats.js, labels.js
-│  ├─ storage/                cache.js (KVS read/write for stories + goal answers)
+│  ├─ wrap/                   steps.js (the 4 wrap steps), assemble.js (pure: saved parts →
+│  │                          engine input), chunks.js (pure: splitting big values)
+│  ├─ storage/                cache.js (KVS: stories, wrap parts in chunks; goal answers later)
 │  └─ sample/                 sampleSprint.js (engine input for the sample story)
 ├─ test/
 │  ├─ engine/                 Vitest tests mirroring src/engine (+ sample.test.js, edgeCases.test.js)
 │  ├─ jira/                   tests for pure helpers in src/jira
-│  └─ fixtures/               builders.js (input builders), edgeCases.js (edge-case sprints)
+│  ├─ wrap/                   tests for pure helpers in src/wrap
+│  └─ fixtures/               builders.js (input builders), edgeCases.js (edge-case sprints),
+│                             jira/ (raw Jira JSON shaped like the documented responses)
 └─ static/app/                FRONTEND (Custom UI, React + Vite)
    └─ src/
       ├─ main.jsx · App.jsx    entry + screen routing (Home → Wrapping → Player)
       ├─ api.js               all invoke() calls in one place
-      ├─ screens/             Home.jsx, Wrapping.jsx, Player.jsx
+      ├─ screens/             Home.jsx, Wrapping.jsx, StoryCheck.jsx (temporary, until
+      │                       the Player in spec 04), Player.jsx
       ├─ slides/              S01Overview.jsx … S10Summary.jsx
       ├─ ribbon/              engine.js (morph loop), shapes.js (per-slide shapes from data)
       ├─ components/          SlideFrame, SidePanel, Modal, ActionItemModal,
@@ -52,7 +59,7 @@ sprint-wrapped/
 `buildStory` returns:
 ```
 {
-  sprint: { id, name, start, end, days, length: { value, unit }, range, unit: 'points' | 'items', people: [...] },
+  sprint: { id, name, start, end, days, length: { value, unit }, range, points: { reliable, coverage, missing }, people: [...] },
   slides: [ { id: 'overview' | 'delivery' | 'scope' | 'time' | 'bottlenecks'
                 | 'team' | 'unfinished' | 'velocity' | 'quality' | 'summary',
               ...slideData } ]          // null slides already removed

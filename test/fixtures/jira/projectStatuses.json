@@ -1,0 +1,11 @@
+[
+  { "id": "10004", "name": "Story", "subtask": false, "statuses": [
+    { "id": "10000", "name": "To Do", "statusCategory": { "key": "new" } },
+    { "id": "3", "name": "In Progress", "statusCategory": { "key": "indeterminate" } },
+    { "id": "10001", "name": "Done", "statusCategory": { "key": "done" } } ] },
+  { "id": "10005", "name": "Bug", "subtask": false, "statuses": [
+    { "id": "10000", "name": "To Do", "statusCategory": { "key": "new" } },
+    { "id": "10001", "name": "Done", "statusCategory": { "key": "done" } } ] },
+  { "id": "10006", "name": "Subtask", "subtask": true, "statuses": [
+    { "id": "10000", "name": "To Do", "statusCategory": { "key": "new" } } ] }
+]

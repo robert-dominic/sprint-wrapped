@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { statusAt, inSprintAt, sprintIdsAt, assigneeAt, timeline, sprintIntervals } from '../../../src/engine/util/history.js';
+import { statusAt, inSprintAt, sprintIdsAt, assigneeAt, timeline, sprintIntervals, pointsAt } from '../../../src/engine/util/history.js';
 import { issue, moves, at, sprintMove, HOUR, START_MS } from '../../fixtures/builders.js';
 
 const sprint = { id: 10, start: START_MS, end: START_MS + 100 * HOUR };
@@ -86,5 +86,26 @@ describe('timeline', () => {
   it('starts at creation for items created mid-sprint', () => {
     const item = issue({ created: at(90) });
     expect(timeline(item, sprint).map((p) => p.ms / HOUR)).toEqual([10]);
+  });
+});
+
+describe('pointsAt', () => {
+  it('replays points history, using the first change’s old value before it', () => {
+    const item = issue({
+      points: 8,
+      pointsHistory: [
+        { at: at(10), from: 3, to: 5 },
+        { at: at(300), from: 5, to: 8 },
+      ],
+    });
+    expect(pointsAt(item, at(0))).toBe(3);
+    expect(pointsAt(item, at(10))).toBe(5);
+    expect(pointsAt(item, at(240))).toBe(5);
+    expect(pointsAt(item, at(400))).toBe(8);
+  });
+
+  it('uses the current value without history', () => {
+    expect(pointsAt(issue({ points: 2 }), at(0))).toBe(2);
+    expect(pointsAt(issue({ points: null, pointsHistory: [] }), at(0))).toBeNull();
   });
 });

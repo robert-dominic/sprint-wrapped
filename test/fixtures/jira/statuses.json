@@ -1,0 +1,6 @@
+[
+  { "id": "10000", "name": "To Do", "statusCategory": { "id": 2, "key": "new", "name": "To Do" } },
+  { "id": "3", "name": "In Progress", "statusCategory": { "id": 4, "key": "indeterminate", "name": "In Progress" } },
+  { "id": "10002", "name": "In Review", "statusCategory": { "id": 4, "key": "indeterminate", "name": "In Progress" } },
+  { "id": "10001", "name": "Done", "statusCategory": { "id": 3, "key": "done", "name": "Done" } }
+]

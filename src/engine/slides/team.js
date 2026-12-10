@@ -1,12 +1,11 @@
 import { toMs, assigneeAt } from '../util/history.js';
 import { isReviewColumn } from '../util/columns.js';
-import { round1 } from '../util/stats.js';
 
 /** Metrics in tie-break order for a person's standout. */
-export const METRICS = ['finishedSize', 'reviews', 'bugsFixed', 'comments', 'organizing'];
+export const METRICS = ['finished', 'reviews', 'bugsFixed', 'comments', 'organizing'];
 
 export const AWARDS = [
-  { id: 'finisher', label: 'Finisher', metric: 'finishedSize' },
+  { id: 'finisher', label: 'Finisher', metric: 'finished' },
   { id: 'unblocker', label: 'Unblocker', metric: 'reviews' },
   { id: 'bugSquasher', label: 'Bug squasher', metric: 'bugsFixed' },
   { id: 'organizer', label: 'Organizer', metric: 'organizing' },
@@ -14,7 +13,7 @@ export const AWARDS = [
 
 /**
  * Per-person numbers for the sprint window.
- * - finishedSize: size of items Done at completion, as assignee at completion
+ * - finished: items Done at completion, as assignee at completion
  * - reviews: moves out of a review column, made by someone other than the item's assignee at that moment
  * - bugsFixed: Bug items Done at completion, as assignee at completion
  * - comments: comments on sprint items in the window
@@ -28,7 +27,7 @@ function metricsFor(ctx) {
 
   for (const issue of ctx.issues) {
     if (ctx.inSprint(issue, ctx.end) && ctx.isDoneAt(issue, ctx.end)) {
-      add(issue.assigneeId, 'finishedSize', ctx.size(issue));
+      add(issue.assigneeId, 'finished');
       if (issue.isBug) add(issue.assigneeId, 'bugsFixed');
     }
     for (const change of issue.statusHistory) {
@@ -46,7 +45,6 @@ function metricsFor(ctx) {
       if (inWindow(change.at) && change.to !== change.by) add(change.by, 'organizing');
     }
   }
-  for (const metrics of byPerson.values()) metrics.finishedSize = round1(metrics.finishedSize);
   return byPerson;
 }
 
@@ -89,5 +87,5 @@ export function team(input, ctx) {
     };
   });
 
-  return { id: 'team', unit: ctx.unit, people, awards };
+  return { id: 'team', people, awards };
 }

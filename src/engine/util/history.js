@@ -128,3 +128,22 @@ export function timeline(issue, sprint) {
   }
   return periods;
 }
+
+/**
+ * Story points at time t, replayed from pointsHistory: before the first change, the first change's
+ * `from`; with no changes, the current value.
+ * @param {import('../types.js').IssueInput} issue
+ * @param {string | number} t
+ * @returns {number | null}
+ */
+export function pointsAt(issue, t) {
+  const history = issue.pointsHistory ?? [];
+  if (history.length === 0) return issue.points;
+  const time = toMs(t);
+  let points = history[0].from;
+  for (const change of history) {
+    if (toMs(change.at) > time) break;
+    points = change.to;
+  }
+  return points;
+}

@@ -38,7 +38,8 @@
  * @property {string} type issue type name
  * @property {boolean} isBug
  * @property {boolean} isSubtask sub-tasks are skipped everywhere
- * @property {number | null} points
+ * @property {number | null} points story points now (pointsHistory replays earlier values)
+ * @property {Array<{ at: string, from: number | null, to: number | null }>} [pointsHistory] sorted
  * @property {string | null} assigneeId assignee at completion
  * @property {string | null} creatorId
  * @property {string} created
@@ -65,9 +66,8 @@
  * @property {string} name
  * @property {string} start
  * @property {string} completed
- * @property {number} finished finished items
- * @property {number | null} finishedPoints
- * @property {number | null} bugFixShare 0..1
+ * @property {number} finished items Done at that sprint's completion
+ * @property {number | null} bugFixShare 0..1, finished Bug items ÷ finished items
  */
 
 /**
@@ -82,7 +82,14 @@
  * @property {PastSprint[]} pastSprints
  */
 
-/** @typedef {'points' | 'items'} Unit */
+/** @typedef {'points' | 'items'} Unit used only by sizeText */
+
+/**
+ * @typedef {Object} PointsInfo story points are secondary; shown only when reliable
+ * @property {boolean} reliable >= 80% of items at completion had points
+ * @property {number} coverage 0..1
+ * @property {number} missing items at completion without points
+ */
 
 /** @typedef {{ id: string, name: string, avatarUrl: string | null }} PersonOut */
 
@@ -102,13 +109,11 @@
 /**
  * @typedef {Object} DeliverySlide
  * @property {'delivery'} id
- * @property {Unit} unit
- * @property {number} pct whole number
- * @property {number} finishedSize
- * @property {number} unfinishedSize
- * @property {number} totalSize
+ * @property {number} pct whole number, by items
  * @property {number} finishedItems
+ * @property {number} unfinishedItems
  * @property {number} totalItems
+ * @property {{ finished: number, total: number, missingCount: number } | null} points at completion, null unless reliable
  * @property {string} verdict
  * @property {boolean} celebrate
  * @property {string[]} goals
@@ -164,13 +169,12 @@
  * @property {number} more how many are behind "+ more"
  */
 
-/** @typedef {'finishedSize' | 'reviews' | 'bugsFixed' | 'comments' | 'organizing'} Metric */
+/** @typedef {'finished' | 'reviews' | 'bugsFixed' | 'comments' | 'organizing'} Metric */
 /** @typedef {'finisher' | 'unblocker' | 'bugSquasher' | 'organizer'} AwardId */
 
 /**
  * @typedef {Object} TeamSlide
  * @property {'team'} id
- * @property {Unit} unit
  * @property {Array<PersonOut & { metrics: Record<Metric, number>, standout: { metric: Metric, value: number } | null, awards: AwardId[] }>} people
  * @property {Array<{ id: AwardId, label: string, personId: string, value: number }>} awards
  */
@@ -178,9 +182,9 @@
 /**
  * @typedef {Object} UnfinishedSlide
  * @property {'unfinished'} id
- * @property {Unit} unit
- * @property {Array<{ key: string, summary: string, assigneeId: string | null, size: number, stoppedIn: string, went: WentTo, alsoBottleneck: boolean, addedMidSprint: boolean }>} items
- * @property {number} totalSize
+ * @property {Array<{ key: string, summary: string, assigneeId: string | null, points: number | null, stoppedIn: string, went: WentTo, alsoBottleneck: boolean, addedMidSprint: boolean }>} items
+ * @property {number} count
+ * @property {{ total: number, missingCount: number } | null} points at completion, null unless reliable
  * @property {number} toNext
  * @property {number} toBacklog
  * @property {string | null} nextSprintName
@@ -190,8 +194,7 @@
 /**
  * @typedef {Object} VelocitySlide
  * @property {'velocity'} id
- * @property {Unit} unit
- * @property {Array<{ name: string, value: number, current: boolean }>} series oldest → newest, this sprint last
+ * @property {Array<{ name: string, value: number, current: boolean }>} series finished items, oldest → newest, this sprint last
  * @property {number} usual median of the past sprints shown
  * @property {boolean} record
  * @property {{ from: number, to: number, text: string }} tip
@@ -206,7 +209,7 @@
  * @property {number} [open]
  * @property {number | null} [typicalFixMs]
  * @property {string | null} [typicalFixLabel]
- * @property {number | null} [bugFixPct] whole number
+ * @property {number | null} [bugFixPct] whole number, finished Bug items ÷ finished items
  * @property {number | null} [previousPct]
  * @property {Array<{ key: string, summary: string, priority: string | null, assigneeId: string | null, created: string }>} [openList]
  */
@@ -227,7 +230,7 @@
 /**
  * @typedef {Object} Story
  * @property {{ id: number | string, name: string, start: string, end: string, days: number,
- *   length: LengthLabel, range: string, unit: Unit, people: PersonOut[] }} sprint
+ *   length: LengthLabel, range: string, points: PointsInfo, people: PersonOut[] }} sprint
  * @property {Slide[]} slides null slides already removed, order kept
  */
 

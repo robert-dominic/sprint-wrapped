@@ -48,7 +48,7 @@ export function buildStory(input) {
       days: Math.ceil(ctx.lengthMs / DAY_MS),
       length: lengthLabel(ctx.lengthMs),
       range: formatRange(input.sprint.start, input.sprint.completed),
-      unit: ctx.unit,
+      points: ctx.points,
       people: ctx.people,
     },
     slides,

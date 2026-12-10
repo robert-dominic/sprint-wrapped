@@ -4,7 +4,7 @@ import ProgressBar from './ProgressBar.jsx';
 /**
  * One sprint on Home. Closed sprints are buttons; the active sprint is greyed and inert.
  * @param {{ sprint: { id: number, name: string, state: string, range: string, done: number,
- *   total: number, wrapped: boolean }, onOpen: (id: number) => void }} props
+ *   total: number, wrapped: boolean }, onOpen: (sprint: object) => void }} props
  */
 export default function SprintRow({ sprint, onOpen }) {
   const active = sprint.state === 'active';
@@ -37,7 +37,7 @@ export default function SprintRow({ sprint, onOpen }) {
     );
   }
   return (
-    <button type="button" className="sprint-row" onClick={() => onOpen(sprint.id)}>
+    <button type="button" className="sprint-row" onClick={() => onOpen(sprint)}>
       {body}
     </button>
   );

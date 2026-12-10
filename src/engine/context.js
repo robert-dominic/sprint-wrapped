@@ -1,6 +1,6 @@
-import { toMs, statusAt, inSprintAt, sprintIdsAt, timeline } from './util/history.js';
+import { toMs, statusAt, inSprintAt, sprintIdsAt, timeline, pointsAt } from './util/history.js';
 import { columnOf, columnGroup } from './util/columns.js';
-import { chooseUnit, sizeOf } from './util/size.js';
+import { pointsInfo } from './util/size.js';
 import { sprintTimeLabel, durationLabel } from './util/time.js';
 import { peopleInvolved } from './util/people.js';
 
@@ -29,7 +29,8 @@ export function createContext(input) {
   };
 
   const atEnd = issues.filter((i) => inSprint(i, end));
-  const unit = chooseUnit(atEnd);
+  const pointsAtEnd = (issue) => pointsAt(issue, end);
+  const points = pointsInfo(atEnd.map(pointsAtEnd));
 
   /** Time per non-Done column for each item, within the window and while in the sprint. */
   const columnTimes = new Map(
@@ -66,8 +67,9 @@ export function createContext(input) {
     window,
     issues,
     atEnd,
-    unit,
-    size: (issue) => sizeOf(issue, unit),
+    /** Points are secondary: shown only when points.reliable. */
+    points,
+    pointsAtEnd,
     categoryOf,
     column,
     inSprint,

@@ -6,10 +6,11 @@ const slide = (story, id) => story.slides.find((s) => s.id === id) ?? null;
 const ids = (story) => story.slides.map((s) => s.id);
 
 describe('edge cases', () => {
-  it('no story points: counts items', () => {
+  it('no story points: items only, no points detail', () => {
     const story = buildStory(fx.noPoints);
-    expect(story.sprint.unit).toBe('items');
-    expect(slide(story, 'delivery')).toMatchObject({ unit: 'items', finishedSize: 2, totalSize: 3, pct: 67 });
+    expect(story.sprint.points).toEqual({ reliable: false, coverage: 0, missing: 3 });
+    expect(slide(story, 'delivery')).toMatchObject({ finishedItems: 2, totalItems: 3, pct: 67, points: null });
+    expect(slide(story, 'unfinished').points).toBeNull();
   });
 
   it('no sprint goal: empty goal lists', () => {

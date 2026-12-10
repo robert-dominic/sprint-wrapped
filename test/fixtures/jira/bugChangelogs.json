@@ -1,0 +1,10 @@
+{
+  "issueChangeLogs": [
+    { "issueId": "20001", "changeHistories": [
+      { "id": "201", "author": { "accountId": "u3" }, "created": "2026-11-25T08:00:00.000+0000",
+        "items": [{ "field": "status", "fieldId": "status", "from": "10000", "to": "3" }] },
+      { "id": "202", "author": { "accountId": "u3" }, "created": "2026-11-26T08:00:00.000+0000",
+        "items": [{ "field": "status", "fieldId": "status", "from": "3", "to": "10001" }] }
+    ] }
+  ]
+}

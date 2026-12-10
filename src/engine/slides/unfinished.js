@@ -10,7 +10,8 @@ function neverStarted(issue, ctx) {
 }
 
 /**
- * Slide 7: what wasn't Done at completion, where it stopped and where it went.
+ * Slide 7: what wasn't Done at completion, where it stopped and where it went. Counted in items;
+ * points (at completion) only when reliable.
  * insight: "N of the M were added mid-sprint" or "N never started", whichever covers the larger
  * share, if it covers at least half. Null when everything finished.
  * @param {import('../types.js').EngineInput} input
@@ -26,7 +27,7 @@ export function unfinished(input, ctx) {
     key: issue.key,
     summary: issue.summary,
     assigneeId: issue.assigneeId,
-    size: ctx.size(issue),
+    points: ctx.pointsAtEnd(issue),
     stoppedIn: ctx.column(ctx.statusAtEnd(issue)).name,
     went: ctx.wentAfterCompletion(issue),
     alsoBottleneck: bottleneckKeys.has(issue.key),
@@ -45,9 +46,11 @@ export function unfinished(input, ctx) {
   const toNext = items.filter((i) => i.went.kind === 'next').length;
   return {
     id: 'unfinished',
-    unit: ctx.unit,
     items,
-    totalSize: round1(sum(items.map((i) => i.size))),
+    count: total,
+    points: ctx.points.reliable
+      ? { total: round1(sum(items.map((i) => i.points ?? 0))), missingCount: items.filter((i) => i.points == null).length }
+      : null,
     toNext,
     toBacklog: total - toNext,
     nextSprintName: ctx.sprint.nextSprint?.name ?? null,
