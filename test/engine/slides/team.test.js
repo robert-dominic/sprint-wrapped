@@ -51,12 +51,33 @@ describe('team', () => {
       { id: 'unblocker', label: 'Unblocker', personId: 'u2', value: 1 },
       { id: 'bugSquasher', label: 'Bug squasher', personId: 'u2', value: 1 },
       { id: 'organizer', label: 'Organizer', personId: 'u3', value: 4 },
+      { id: 'helper', label: 'Helper', personId: 'u1', value: 2 },
     ]);
     expect(byId.u1.standout).toEqual({ metric: 'finished', value: 1 });
     expect(byId.u2.standout).toEqual({ metric: 'finished', value: 1 });
     expect(byId.u3.standout).toEqual({ metric: 'organizing', value: 4 });
     expect(byId.u2.awards).toEqual(['unblocker', 'bugSquasher']);
     expect(slide.people.map((p) => p.id)).toEqual(['u1', 'u2', 'u3']);
+  });
+
+  it('counts only comments on someone else’s item (its assignee then, or its creator when unassigned)', () => {
+    const own = makeInput({
+      people,
+      issues: [
+        issue({ key: 'A-1', assigneeId: 'u1', creatorId: 'u3', comments: [{ at: at(5), by: 'u1' }, { at: at(6), by: 'u2' }] }),
+        issue({ key: 'A-2', assigneeId: null, creatorId: 'u2', comments: [{ at: at(5), by: 'u2' }, { at: at(6), by: 'u3' }] }),
+        issue({
+          key: 'A-3',
+          assigneeId: 'u3',
+          creatorId: 'u3',
+          assigneeHistory: [{ at: at(10), from: 'u1', to: 'u3', by: 'u3' }],
+          comments: [{ at: at(5), by: 'u1' }, { at: at(20), by: 'u1' }],
+        }),
+      ],
+    });
+    const byPerson = Object.fromEntries(run(own).people.map((p) => [p.id, p.metrics.comments]));
+    expect(byPerson).toEqual({ u1: 1, u2: 1, u3: 1 });
+    expect(run(own).awards.find((a) => a.id === 'helper')).toEqual({ id: 'helper', label: 'Helper', personId: 'u1', value: 1 });
   });
 
   it('breaks award ties alphabetically and skips awards nobody earned', () => {

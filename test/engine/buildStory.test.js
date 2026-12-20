@@ -22,7 +22,7 @@ describe('buildStory', () => {
       end: '2026-01-15T09:00:00.000Z',
       days: 10,
       length: { value: 10, unit: 'days' },
-      range: 'Jan 5 – Jan 15',
+      range: 'Jan 5 to Jan 15',
       points: { reliable: false, coverage: 0, missing: 1 },
       people: [{ id: 'u1', name: 'Ann', avatarUrl: null }],
     });

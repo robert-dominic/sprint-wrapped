@@ -34,7 +34,7 @@ describe('velocity', () => {
       ],
       usual: 12,
       record: true,
-      tip: { from: 12, to: 18, text: 'Plan about 12 to 18 items' },
+      tip: { from: 12, to: 18, text: 'Plan about 12 to 18 items.' },
     });
   });
 
@@ -45,7 +45,7 @@ describe('velocity', () => {
       ['S2', 24], ['S3', 23], ['S4', 22], ['S5', 21], ['S6', 20], ['Sprint 1', 4],
     ]);
     expect(slide).toMatchObject({ usual: 22, record: false });
-    expect(slide.tip.text).toBe('Plan about 22 items');
+    expect(slide.tip.text).toBe('Plan about 22 items.');
   });
 
   it('is null with fewer than 3 similar sprints', () => {
@@ -53,8 +53,14 @@ describe('velocity', () => {
     expect(run(input)).toBeNull();
   });
 
+  it('rounds the usual to a whole number', () => {
+    const slide = run(makeInput({ issues: done(9), pastSprints: [past('S4', 13), past('S3', 12), past('S2', 11), past('S1', 10)] }));
+    expect(slide.usual).toBe(12);
+    expect(slide.tip).toEqual({ from: 12, to: 12, text: 'Plan about 12 items.' });
+  });
+
   it('writes the tip with the right plural', () => {
     const slide = run(makeInput({ issues: done(1), pastSprints: [past('S3', 1), past('S2', 1), past('S1', 1)] }));
-    expect(slide.tip.text).toBe('Plan about 1 item');
+    expect(slide.tip.text).toBe('Plan about 1 item.');
   });
 });

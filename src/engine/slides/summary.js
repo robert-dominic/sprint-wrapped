@@ -43,6 +43,16 @@ function wins(r) {
   return list;
 }
 
+/**
+ * What changed, without zero parts: "1 item added", "2 items removed", "3 items added and 1 removed".
+ * @param {number} added
+ * @param {number} removed
+ */
+export function scopeChanges(added, removed) {
+  if (added > 0 && removed > 0) return `${plural(added, 'item')} added and ${removed} removed`;
+  return added > 0 ? `${plural(added, 'item')} added` : `${plural(removed, 'item')} removed`;
+}
+
 /** Problem candidates, each with the next step that answers it. */
 function problems(r) {
   const list = [];
@@ -60,8 +70,8 @@ function problems(r) {
     list.push({
       kind: 'scope',
       score: s.netPct / THRESHOLDS.scopeGrowthPct,
-      text: `The plan grew by ${s.netPct}% after the sprint started: ${s.added.length} added, ${s.removed.length} removed.`,
-      next: 'Protect the sprint: park new requests in the backlog until the next planning.',
+      text: `The plan grew by ${s.netPct}% mid-sprint: ${scopeChanges(s.added.length, s.removed.length)}.`,
+      next: 'Protect the sprint: park new requests in the Backlog until the next planning.',
     });
   }
   const d = r.delivery;
@@ -108,7 +118,7 @@ export function summary(input, ctx) {
     id: 'summary',
     win: win
       ? { kind: win.kind, text: win.text }
-      : { kind: 'shipped', text: `The team shipped ${plural(finishedItems, 'item')}.` },
+      : { kind: 'shipped', text: finishedItems > 0 ? `The team shipped ${plural(finishedItems, 'item')}.` : 'Nothing was finished this sprint.' },
     problem: problem ? { kind: problem.kind, text: problem.text } : null,
     nextStep: problem ? { kind: problem.kind, text: problem.next } : { kind: 'keep', text: 'Keep the same plan size.' },
   };

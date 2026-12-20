@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pickNextSprint, pickPastSprints } from '../../src/jira/sprintRules.js';
+import { pickNextSprint, pickPastSprints, currentSprintName } from '../../src/jira/sprintRules.js';
 
 const sprints = [
   { id: 1, name: 'S1', state: 'closed', start: '2026-10-01T09:00:00Z', completed: '2026-10-14T17:00:00Z' },
@@ -33,5 +33,21 @@ describe('pickPastSprints', () => {
   it('returns closed sprints completed before, newest first, limited', () => {
     expect(pickPastSprints(sprints, 3, '2026-11-11T17:00:00Z').map((s) => s.id)).toEqual([2, 1]);
     expect(pickPastSprints(sprints, 3, '2026-11-11T17:00:00Z', 1).map((s) => s.id)).toEqual([2]);
+  });
+});
+
+describe('currentSprintName', () => {
+  it('prefers the active sprint', () => {
+    expect(currentSprintName([{ name: 'S1', state: 'closed' }, { name: 'S2', state: 'active' }, { name: 'S3', state: 'future' }])).toBe('S2');
+  });
+  it('then the first future sprint', () => {
+    expect(currentSprintName([{ name: 'S1', state: 'closed' }, { name: 'S3', state: 'future' }, { name: 'S4', state: 'future' }])).toBe('S3');
+  });
+  it('then the last closed sprint', () => {
+    expect(currentSprintName([{ name: 'S1', state: 'closed' }, { name: 'S2', state: 'closed' }])).toBe('S2');
+  });
+  it('is null (backlog) with no sprint', () => {
+    expect(currentSprintName(null)).toBeNull();
+    expect(currentSprintName([])).toBeNull();
   });
 });

@@ -12,10 +12,10 @@ describe('sample sprint reproduces the designer prototype', () => {
     ]);
   });
 
-  it('overview: Sprint 4, Nov 23 – Dec 6, 14 days, five people, 22 items, two goals', () => {
+  it('overview: Sprint 4, Nov 23 to Dec 6, 14 days, five people, 22 items, two goals', () => {
     expect(slide('overview')).toMatchObject({
       name: 'Sprint 4',
-      range: 'Nov 23 – Dec 6',
+      range: 'Nov 23 to Dec 6',
       length: { value: 14, unit: 'days' },
       itemCount: 22,
       goals: ['Users can sign up', 'Users can pay'],
@@ -67,7 +67,7 @@ describe('sample sprint reproduces the designer prototype', () => {
     const v = slide('velocity');
     expect(v.series.map((s) => s.value)).toEqual([10, 14, 12, 18]);
     expect(v).toMatchObject({ usual: 12, record: true });
-    expect(v.tip.text).toBe('Plan about 12 to 18 items');
+    expect(v.tip.text).toBe('Plan about 12 to 18 items.');
   });
 
   it('quality: 7 reported, 5 fixed, typical fix 1.5 days, 28% bug-fix share, previous 15%', () => {
@@ -76,12 +76,13 @@ describe('sample sprint reproduces the designer prototype', () => {
     });
   });
 
-  it('team: one award each for Jane, Tom, Ada and Kofi', () => {
+  it('team: one award each for Jane, Tom, Ada, Kofi and Sam', () => {
     expect(slide('team').awards.map((a) => [a.id, a.personId])).toEqual([
       ['finisher', 'jane'],
       ['unblocker', 'tom'],
       ['bugSquasher', 'ada'],
       ['organizer', 'kofi'],
+      ['helper', 'sam'],
     ]);
   });
 

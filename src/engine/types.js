@@ -97,7 +97,7 @@
  * @typedef {Object} OverviewSlide
  * @property {'overview'} id
  * @property {string} name
- * @property {string} range e.g. "Nov 23 – Dec 6"
+ * @property {string} range e.g. "Nov 23 to Dec 6"
  * @property {LengthLabel} length
  * @property {number} itemCount items in the sprint at completion
  * @property {string[]} goals
@@ -127,7 +127,7 @@
  * @property {number} plannedAtStart
  * @property {number} atEnd
  * @property {number | null} netPct null when nothing was planned at start
- * @property {Array<{ key: string, summary: string, by: string | null, at: string, day: string }>} added
+ * @property {Array<{ key: string, summary: string, by: string | null, at: string, day: string, finished: boolean }>} added finished = Done at completion
  * @property {Array<{ key: string, summary: string, by: string | null, at: string, day: string, went: WentTo }>} removed
  */
 
@@ -141,8 +141,7 @@
  * @property {number} totalMs
  * @property {Array<{ id: TimeGroup, label: string, ms: number, pct: number }>} groups
  * @property {Array<{ name: string, group: TimeGroup, ms: number, pct: number }>} columns
- * @property {{ id: TimeGroup, label: string, pct: number }} headline the largest group
- * @property {string} sentence
+ * @property {{ id: TimeGroup, label: string, pct: number, tiedWith: TimeGroup[] }} headline the largest group, and the other groups with the same %
  */
 
 /**
@@ -151,6 +150,7 @@
  * @property {string} summary
  * @property {string | null} assigneeId
  * @property {string} column
+ * @property {string} where after the duration: "in review", "in QA" (util/labels.js inColumn); "before it started" for a waiting (To Do) column
  * @property {TimeGroup} group waiting / working / review
  * @property {number} timeMs
  * @property {number} usualMs
@@ -163,6 +163,8 @@
 /**
  * @typedef {Object} BottlenecksSlide
  * @property {'bottlenecks'} id
+ * @property {string} title e.g. "Work got stuck in review"
+ * @property {string} sentence e.g. "3 items took far longer than this team's usual. The worst 2:"
  * @property {Bottleneck[]} all ranked by excess over the usual
  * @property {Bottleneck[]} top first 2
  * @property {number} more how many are behind "+ more"
@@ -181,7 +183,8 @@
 /**
  * @typedef {Object} UnfinishedSlide
  * @property {'unfinished'} id
- * @property {Array<{ key: string, summary: string, assigneeId: string | null, points: number | null, stoppedIn: string, went: WentTo, alsoBottleneck: boolean, addedMidSprint: boolean }>} items
+ * @property {string[]} columns the board's column names, left → right (for the progress track)
+ * @property {Array<{ key: string, summary: string, assigneeId: string | null, points: number | null, stoppedIn: string, stoppedIndex: number, went: WentTo, alsoBottleneck: boolean, addedMidSprint: boolean }>} items
  * @property {number} count
  * @property {{ total: number, missingCount: number } | null} points at completion, null unless reliable
  * @property {number} toNext
@@ -194,7 +197,7 @@
  * @typedef {Object} VelocitySlide
  * @property {'velocity'} id
  * @property {Array<{ name: string, value: number, current: boolean }>} series finished items, oldest → newest, this sprint last
- * @property {number} usual median of the past sprints shown
+ * @property {number} usual median of the past sprints shown, rounded to a whole number
  * @property {boolean} record
  * @property {{ from: number, to: number, text: string }} tip
  */

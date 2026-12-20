@@ -25,8 +25,20 @@ describe('time', () => {
       ['In Progress', 'working', 37],
       ['In Review', 'review', 44],
     ]);
-    expect(slide.headline).toEqual({ id: 'review', label: 'Waiting for review', pct: 44 });
-    expect(slide.sentence).toBe('Most item-time (44%) was spent waiting for review.');
+    expect(slide.headline).toEqual({ id: 'review', label: 'Waiting for review', pct: 44, tiedWith: [] });
+    expect(slide).not.toHaveProperty('sentence');
+  });
+
+  it('lists the groups that show the same % as the headline', () => {
+    const input = makeInput({
+      issues: [issue({ key: 'A-1', statusHistory: moves([[10, '2'], [20, '3'], [30, '4']]) })],
+    });
+    const slide = run(input);
+    expect(slide.groups.map((g) => g.pct)).toEqual([34, 33, 33]);
+    expect(slide.headline).toMatchObject({ id: 'waiting', tiedWith: [] });
+
+    const tied = run(makeInput({ issues: [issue({ key: 'A-1', statusHistory: moves([[20, '2'], [40, '4']]) })] }));
+    expect(tied.headline).toMatchObject({ id: 'waiting', pct: 50, tiedWith: ['working'] });
   });
 
   it('ignores time outside the window and while out of the sprint', () => {

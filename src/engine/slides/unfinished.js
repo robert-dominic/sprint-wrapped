@@ -23,12 +23,14 @@ export function unfinished(input, ctx) {
   if (open.length === 0) return null;
   const bottleneckKeys = new Set((ctx.results.bottlenecks?.all ?? []).map((b) => b.key));
 
+  const columns = input.columns.map((c) => c.name);
   const items = open.map((issue) => ({
     key: issue.key,
     summary: issue.summary,
     assigneeId: issue.assigneeId,
     points: ctx.pointsAtEnd(issue),
     stoppedIn: ctx.column(ctx.statusAtEnd(issue)).name,
+    stoppedIndex: columns.indexOf(ctx.column(ctx.statusAtEnd(issue)).name),
     went: ctx.wentAfterCompletion(issue),
     alsoBottleneck: bottleneckKeys.has(issue.key),
     addedMidSprint: !ctx.inSprint(issue, ctx.start),
@@ -46,6 +48,7 @@ export function unfinished(input, ctx) {
   const toNext = items.filter((i) => i.went.kind === 'next').length;
   return {
     id: 'unfinished',
+    columns,
     items,
     count: total,
     points: ctx.points.reliable

@@ -40,7 +40,7 @@ export function scope(input, ctx) {
     const join = intervals.find(([from]) => from > ctx.start && from < ctx.end);
     if (join) {
       const t = join[0];
-      added.push({ key: issue.key, summary: issue.summary, by: joinedBy(issue, t), at: new Date(t).toISOString(), day: ctx.dayLabel(t) });
+      added.push({ key: issue.key, summary: issue.summary, by: joinedBy(issue, t), at: new Date(t).toISOString(), day: ctx.dayLabel(t), finished: ctx.inSprint(issue, ctx.end) && ctx.isDoneAt(issue, ctx.end) });
     }
 
     if (!ctx.inSprint(issue, ctx.end)) {

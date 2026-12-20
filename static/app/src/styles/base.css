@@ -4,15 +4,23 @@
   box-sizing: border-box;
 }
 
+/* The iframe has a fixed height (the visible area below Jira's tabs): the page fills it, and
+   longer content scrolls the document itself, so there is only ever one scroll bar. */
 html,
 body {
   margin: 0;
   padding: 0;
+  height: 100%;
+}
+
+#root {
+  min-height: 100%;
 }
 
 /* The page follows Jira's theme (Atlassian design tokens). Story slides set their own --bg / --ink. */
+/* Transparent until Jira's theme tokens arrive, so there is no white flash in dark mode. */
 body {
-  background: var(--ds-surface, #FFFFFF);
+  background: var(--ds-surface, transparent);
   color: var(--ds-text, #172B4D);
   font-family: var(--font-body);
   font-weight: 400;

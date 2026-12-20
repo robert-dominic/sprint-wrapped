@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- Rodie's motion prototype for Sprint Wrapped (copied from her shared artifact, for reference only).
+     The ribbon engine is at "ribbon engine: every strand is 60 points". Each slide's r() returns the strand shapes,
+     h() the slide content. Sample numbers only; the app must compute shapes from real story data. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprint Wrapped Ribbon</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14101F;--ink:#FFF4E6;--soft:#BFB4CC;--card:#241C36;--s:1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#0B0812;color:var(--ink);font:16px/1.45 Figtree,Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:disabled{cursor:default;opacity:.65}
+:focus-visible{outline:3px solid #FFC94D;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#hold{position:relative;width:100%;margin:auto;overflow:hidden;background:var(--bg)}
+#st{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);overflow:hidden;font-size:32px;line-height:1.3}
+#st svg{position:absolute;inset:0}
+#st .a{position:absolute}
+.top{left:60px;right:60px;top:44px;display:flex;align-items:center;gap:24px;font-size:28px}
+#bar{display:flex;gap:10px;flex:1}
+#bar i{flex:1;height:8px;border-radius:4px;background:#453A5C;transition:background .4s}
+#bar i.on{background:var(--ink)}
+.g{background:var(--card);border-radius:16px;padding:0 26px;min-height:60px;font-weight:600}
+.arr{top:980px;width:72px;height:72px;border-radius:50%;background:var(--card);font-size:36px}
+#cnt{left:860px;width:200px;top:994px;text-align:center;font-size:28px;background:var(--bg);border-radius:24px}
+#body .e{position:absolute;animation:in calc(.6s*var(--s)) cubic-bezier(.16,1,.3,1) calc(var(--d)*110ms*var(--s) + 200ms*var(--s)) both}
+@keyframes in{from{opacity:0;transform:translateY(36px)}}
+.h{font-family:Unbounded,Arial Black,sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.08}
+.soft{color:var(--soft)}
+.card{background:var(--card);border-radius:28px;padding:30px 34px}
+.do{background:#FFC94D;color:#14101F;border-radius:18px;font-weight:700;font-size:30px;min-height:70px;padding:0 30px}
+.av{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;color:#14101F;font-weight:700;font-size:28px;border:4px solid var(--bg)}
+.sp{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.tag{border-radius:30px;padding:6px 20px;font-size:26px;font-weight:600;background:#453A5C}
+.hit{border-radius:14px;min-height:56px;padding:0 22px;background:#3A3050;font-size:26px;font-weight:600}
+.hit[aria-pressed=true]{background:#3DD6C6;color:#14101F}.hit.m[aria-pressed=true]{background:#FF6B4A;color:#14101F}
+body.full #hold{position:fixed;inset:0;z-index:5;width:auto!important;height:auto!important;background:#0B0812}
+body.full{overflow:hidden}
+#ui{max-width:1100px;margin:auto;padding:18px max(16px,2vw) 32px}
+#ui .r{display:flex;gap:8px;flex-wrap:wrap}
+#ui button,dialog button{min-height:46px;border-radius:12px;padding:0 16px;background:var(--card);font-weight:600}
+#ui .p,dialog .p{background:#FFC94D;color:#14101F}
+#ui .nx{margin-left:auto}
+#acts:not(:empty){margin-top:14px}
+#ui h1{font-size:20px;margin:22px 0 4px;line-height:1.2}
+#ui p{margin:0;max-width:65ch;color:#D9D0E2}
+#ui small{display:block;margin-top:18px;font-size:13px;color:var(--soft)}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:24px;width:min(460px,calc(100% - 32px))}
+dialog::backdrop{background:#07050cc9}
+dialog[open]{animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;translate:0 16px}}
+body.rot dialog{rotate:90deg}
+dialog h2{margin:0 0 6px;font-size:22px}
+dialog p{margin:0}
+dialog label{display:block;margin:14px 0 4px;font-weight:600;font-size:14px}
+dialog input,dialog select{width:100%;height:46px;border:1.5px solid #8577A0;border-radius:10px;background:#14101F;padding:0 12px}
+dialog .r{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+dialog .r button:not(.p){background:#3A3050}
+</style>
+<div id="hold"><div id="st"><svg viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true"></svg>
+<div class="a top"><div id="bar"></div><span>Sprint 4</span><button class="g" id="present">Present</button><button class="g" id="close" aria-label="Close">✕</button></div>
+<div id="body"></div>
+<button class="a arr" style="left:60px" data-n="-1" aria-label="Previous">←</button><div class="a" id="cnt"></div><button class="a arr" style="right:60px" data-n="1" aria-label="Next">→</button></div></div>
+<main id="ui"><div class="r"><button data-n="-1">Back</button><button id="slow" aria-pressed="false">Slow</button><button id="again">Replay</button><button class="p nx" data-n="1">Next</button></div><div class="r" id="acts"></div>
+<h1 id="nt"></h1><p id="np"></p><small>Sample data from the brief. Saving to Jira is simulated.</small><div class="r" style="margin-top:10px"><button id="pres2">Present full size</button></div></main>
+<dialog id="dlg"></dialog>
+<script>{
+const $=q=>document.querySelector(q),R=n=>Array.from({length:n},(_,i)=>i),M=60;
+const V='#8E7CFF',T='#3DD6C6',C='#FF6B4A',Y='#FFC94D',K='#FF9BC8',DIM='#51456B',sin=Math.sin,cos=Math.cos,PI=Math.PI;
+const path=f=>R(M).map(k=>f(k/(M-1)));
+const ln=(a,b,c,d)=>path(t=>[a+(c-a)*t,b+(d-b)*t]);
+const cur=(...p)=>path(t=>[0,1].map(j=>{const u=1-t;return u*u*u*p[0][j]+3*u*u*t*p[1][j]+3*u*t*t*p[2][j]+t*t*t*p[3][j]}));
+const X=(p,w,c,b=0)=>({p,w,c,b});
+const ppl=[['Jane','JD','Developer','21','points',V],['Ada','AO','Developer','7','reviews',T],['Tom','TK','Developer','4','bugs fixed',Y],['Sam','SM','Product manager','12','items set up',K],['Kofi','KA','Designer','9','points',C]];
+const av=p=>`<span class="av" style="background:${p[5]}">${p[1]}</span>`;
+const made={},owner={'Payment screen':'Tom','Promo banner':'Ada'},goal=[1,0];let nk=31;
+let d=0;const e=(x,y,h,st='',c='')=>`<div class="e ${c}" style="left:${x}px;top:${y}px;--d:${d++};${st}">${h}</div>`;
+const H=(x,y,s,h,w=1680)=>e(x,y,h,`font-size:${s}px;width:${w}px`,'h');
+const mk=(id,n)=>`<button class="do" data-mk="${id}|${n}" ${made[id]?'disabled':''}>${made[id]?'✓ '+made[id]+' created':'+ Create action item'}</button>`;
+const bot=(x,id,n,dd,p)=>e(x,540,`<div class="sp"><span><span class="soft">${id}</span> <b>${n}</b></span>${av(p)}</div><div class="h" style="font-size:54px;color:${C};margin:2px 0 14px">${dd} days in review</div><div style="height:20px;border-radius:10px;background:${C};width:${dd/6*100}%"></div><div style="height:20px;border-radius:10px;background:#75678F;width:${100/6}%;margin:8px 0 10px"></div><div class="soft" style="font-size:28px;margin-bottom:18px">Most items spent about 1 day in review</div>${mk(id,n)}`,'width:820px','card');
+const row=(y,k,n,pt,stage,to,tag)=>e(120,y,`<div class="sp"><div style="width:400px"><div class="soft" style="font-size:28px">${k}, ${owner[n]}, ${pt}</div><b style="font-size:38px">${n}</b></div><div style="flex:1;display:flex">${['To do','In progress','In review','Done'].map((s,i)=>`<div style="flex:1;font-size:24px;color:${i==stage?'#FFF4E6':'#BFB4CC'}"><div style="height:12px;background:${i<=stage?V:'#453A5C'};margin:0 6px 8px 0;border-radius:6px"></div>${s}</div>`).join('')}</div><div style="display:grid;gap:6px"><span class="tag">→ ${to}</span>${tag?`<span class="tag" style="background:${C};color:#14101F">Also a bottleneck</span>`:''}</div><button class="do" data-re="${n}">Reassign</button></div>`,'width:1680px;padding-block:26px','card');
+const S=[
+{n:'The ribbon flows in',m:'Five strands drift slowly behind the title, so the screen is alive before anyone speaks. Title, facts and people rise one after another, 110ms apart.',
+ r:()=>[V,T,C,Y,K].map((c,i)=>X(path(t=>[-100+2120*t,770+i*42+55*sin(t*7+i*.4)]),38,c,16)),
+ h:()=>H(114,160,160,'Sprint 4',1100)+e(120,400,'<b>14</b> days, <b>5</b> people, <b>22</b> work items','font-size:46px')+e(120,466,'Nov 23 to Dec 6','','soft')+e(1240,180,'<div class="soft">Sprint goal</div><b style="font-size:44px">Users can sign up<br>Users can pay</b>','width:560px','card')+e(120,550,`<div style="display:flex;align-items:center;gap:20px"><span style="display:flex">${ppl.map(av).join('')}</span>Jane, Ada, Tom, Sam and Kofi worked on this sprint</div>`)},
+{n:'The ribbon pulls tight into a bar',m:'The loose strands snap straight: teal is finished, grey is not. The movement takes 1.1 seconds and slows as it lands. The 79% counts up with it.',
+ r:()=>[X(ln(120,790,1440,790),130,T),X(ln(1452,790,1800,790),130,DIM),...R(3).map(()=>X(ln(120,790,1440,790),130,T))],
+ h:()=>H(110,140,270,'<span id="cup">79%</span>',950)+e(120,460,'<b>41 of 52</b> story points finished','font-size:46px')+e(120,530,'18 of 22 items. Solid delivery.','','soft')+e(1100,170,`<div class="soft" style="margin-bottom:14px">Did we hit our goals?</div>${['Users can sign up','Users can pay'].map((g,i)=>`<div class="sp" style="margin-top:12px"><b>${g}</b><span style="display:flex;gap:8px"><button class="hit" data-g="${i}1" aria-pressed="${!!goal[i]}">Hit</button><button class="hit m" data-g="${i}0" aria-pressed="${!goal[i]}">Missed</button></span></div>`).join('')}`,'width:700px','card')+e(120,875,'41 points finished','font-weight:700')+e(1400,875,'11 points unfinished','width:400px;text-align:right','soft')},
+{n:'Strands join and leave',m:'A teal strand joins from below (work added) and a coral one peels away (work removed). People understand the change before they read a number.',
+ r:()=>[X(ln(-60,850,1980,850),80,V),X(cur([200,1140],[520,1140],[520,788],[1980,788]),34,T),X(cur([-60,912],[800,912],[1150,900],[1420,1150]),34,C),X(ln(-60,850,1980,850),80,V),X(ln(-60,850,1980,850),80,V)],
+ h:()=>H(116,130,76,'Some changes along the way')+e(120,236,'4 items joined after the start, and 2 left.','font-size:40px','soft')+[['Planned at the start','20','#FFF4E6'],['Added after the start','+4',T],['Removed after the start','−2',C],['In the sprint at the end','22','#FFF4E6']].map((c,i)=>e(120+(i%2)*380,330+(i>>1)*200,`<div class="soft" style="font-size:27px">${c[0]}</div><div class="h" style="font-size:72px;color:${c[2]}">${c[1]}</div>`,'width:360px;height:184px;padding:22px 28px','card')).join('')+e(900,330,`<b style="color:${T}">Added mid-sprint</b><div class="sp"><span>Fix checkout crash</span><span class="soft">Sam, day 6</span></div><div class="sp"><span>Promo banner</span><span class="soft">Sam, day 8</span></div>`,'width:900px;height:184px;padding:22px 32px','card')+e(900,530,`<b style="color:${C}">Removed mid-sprint</b><div class="sp"><span>Dark mode</span><span class="soft">Sam, day 4</span></div><div class="sp"><span>Export to PDF</span><span class="soft">Jane, day 7</span></div>`,'width:900px;height:184px;padding:22px 32px','card')},
+{n:'Tease, then split',m:'The headline lands first. There is a 0.7 second pause, then the ribbon splits into three. The coral piece is so long that nobody needs the percentage explained.',wait:700,
+ r:()=>[X(ln(120,660,368,660),160,V),X(ln(376,660,872,660),160,T),X(ln(880,660,1800,660),160,C),X(ln(880,660,1800,660),120,C),X(ln(880,660,1800,660),120,C)],
+ h:()=>H(110,140,250,`<span style="color:${C}">55%</span>`,800)+e(120,425,"of the sprint's time was spent waiting for review",'font-size:46px;width:1700px','h')+(d=8,'')+e(120,756,'<b>15%</b><br>Waiting to start')+e(376,756,'<b>30%</b><br>Being worked on')+e(880,756,'<b>55%</b><br>Waiting for review')+e(120,872,'Work waited for review almost twice as long as it was worked on. Next: what got stuck.','font-size:36px;width:1680px','soft')},
+{n:'The coral ribbon ties itself in a knot',m:'The hero moment. The same coral piece you just saw tangles up, so the team feels the jam. The action buttons arrive last because that is where the conversation should go.',
+ r:()=>{const k=path(t=>{const s=t*2*PI;return[1490+70*(sin(s)+2*sin(2*s)),335+58*(cos(s)-2*cos(2*s))]});return[X(cur([1980,230],[1800,230],[1780,370],[1685,365]),44,C),X(cur([1980,450],[1800,450],[1780,410],[1675,405]),44,C),X(k,44,C),X(k,44,C),X(k,44,C)]},
+ h:()=>H(116,150,92,'Work got stuck in review',1050)+e(120,400,"3 items waited far longer than this team's normal. The worst 2:",'width:1050px;font-size:36px','soft')+bot(120,'SCRUM-7','Login page',6,ppl[0])+bot(980,'SCRUM-9','Payment screen',4,ppl[2])},
+{n:'One ribbon for every person',m:'The knot comes loose and each strand runs to one person in their own colour. It says the work belonged to everyone.',
+ r:()=>ppl.map((p,i)=>{const x=280+i*340,y=350+(4-i)*26;return X(path(t=>{const L=x+60,q=t*(L+500-y),lim=L-60;if(q<lim)return[q-60+0,y];const u=Math.min(1,(q-lim)/(L+500-y-lim));return[x-60+60*sin(Math.min(1,u*2)*PI/2)-60*(1-1),y+(525-y)*u*u]}),20,p[5])}),
+ h:()=>H(116,140,76,'Who moved Sprint 4 forward')+e(120,246,'Five people, five different strengths','font-size:38px','soft')+ppl.map((p,i)=>e(120+i*340,520,`${av(p)}<div style="font-size:40px;font-weight:700">${p[0]}</div><div class="soft" style="font-size:26px">${p[2]}</div><div style="font-size:26px;margin-top:8px"><span class="h" style="font-size:64px;color:${p[5]}">${p[3]}</span> ${p[4]}</div>`,'width:320px;padding:24px 28px','card')).join('')+[['Finisher','Jane',V],['Unblocker','Ada',T],['Bug squasher','Tom',Y],['Organizer','Sam',K]].map((a,i)=>e(120+i*425,860,`<b>${a[0]}</b>, ${a[1]}`,`width:405px;background:${a[2]};color:#14101F;border-radius:20px;padding:16px 26px`)).join('')},
+{n:'Four loose ends',m:'One strand reaches the far side. Four stop short and keep swaying. Loose ends feel unfinished without any red warning signs.',
+ r:()=>[X(path(t=>[-60+2060*t,815]),36,T),...[[620,V],[900,Y],[1180,K],[1480,C]].map(([x,c],i)=>X(path(t=>[-60+(x+60)*t,860+i*32+t*t*12*sin(t*9+i)]),24,c,12))],
+ h:()=>H(116,130,76,"4 items didn't cross the line")+e(120,236,'11 points unfinished. 3 go to Sprint 5, 1 to Backlog. <b style="color:#FFC94D">3 of the 4 were added mid-sprint.</b>','font-size:36px;width:1680px','soft')+row(340,'SCRUM-9','Payment screen','8 points',2,'Sprint 5',1)+row(550,'SCRUM-24','Promo banner','1 point',0,'Backlog',0)},
+{n:'The ribbon grows into columns',m:'The strands stand up one by one into sprints. This sprint is yellow and tallest. The thin pink strand becomes the usual line.',
+ r:()=>[10,14,12,18].map((n,i)=>X(ln(330+i*400,860,330+i*400,860-n*24),210,i==3?Y:DIM)).concat(X(ln(160,572,1790,572),6,K)),
+ h:()=>H(116,130,84,'Your fastest sprint yet')+e(120,246,'18 items finished. This team usually finishes about 12.','font-size:38px','soft')+[10,14,12,18].map((n,i)=>e(230+i*400,785,n,`width:200px;text-align:center;font-size:52px;color:${i==3?'#14101F':'#FFF4E6'}`,'h')+e(230+i*400,872,'Sprint '+(i+1),'width:200px;text-align:center')).join('')+e(1660,520,'Usual, 12',`color:${K};font-weight:700`)+e(170,980,'<b>Planning tip:</b> plan 12 to 14 items for Sprint 5','width:660px;font-size:30px;padding-top:14px')},
+{n:'Whole pieces and torn pieces',m:'Fixed bugs are one solid ribbon. Open bugs are two pieces that have slipped out of line. A small 16 pixel drop is enough to feel wrong.',
+ r:()=>[X(ln(120,400,1315,400),120,T),X(ln(1330,408,1558,408),120,C),X(ln(1573,424,1800,424),120,C),X(ln(120,400,1315,400),120,T),X(ln(120,400,1315,400),120,T)],
+ h:()=>H(116,130,84,'7 bugs found, 5 fixed')+e(120,246,'Two are still open','font-size:38px','soft')+e(150,376,'5 fixed','color:#14101F;font-size:40px;font-weight:700')+e(1360,384,'2 open','color:#14101F;font-size:40px;font-weight:700')+e(120,560,'<div class="soft">Typical fix time</div><div class="h" style="font-size:60px">1.5 days</div>','width:500px;height:330px','card')+e(640,560,'<div class="soft">Finished work that was bug fixes</div><div class="h" style="font-size:60px">28%</div><div class="soft">5 of 18 items. Sprint 3 was 15%.</div>','width:500px;height:330px','card')+e(1160,560,`<div class="soft">Still open</div><b>Checkout freezes on iOS</b><div style="color:${C};margin-bottom:12px">Highest, Tom</div><b>Wrong currency symbol</b><div style="color:${Y}">High, Ada</div>`,'width:640px;height:330px','card')},
+{n:'The ribbon ties a bow',m:'Everything gathers and ties. The sprint is wrapped, and the story ends on a gift instead of a graph.',
+ r:()=>{const c=1490,y=330,loop=s=>path(t=>[c+s*300*sin(PI*t),y-20+125*sin(2*PI*t)]);return[X(cur([c,y],[c-40,y+80],[c-60,y+120],[c-170,y+200]),46,V),X(cur([c,y],[c+40,y+80],[c+60,y+120],[c+170,y+200]),46,T),X(loop(-1),46,C,3),X(loop(1),46,Y,3),X(ln(c-42,y-10,c+42,y-10),92,K)]},
+ h:()=>{const a=Object.values(made);return H(116,170,100,'Sprint 4 in three lines',1000)+[['Win','Fastest sprint yet: 18 items, against a usual 12.',T],['Problem',"Reviews were the bottleneck: 55% of the sprint's time was spent waiting.",C],['Next step','Plan 12 to 14 items for Sprint 5, and add a second reviewer.',Y]].map((x,i)=>e(120+i*570,570,`<b style="font-size:30px">${x[0]}</b><div style="font-size:36px;font-weight:700;line-height:1.2;margin-top:6px">${x[1]}</div>`,`width:540px;height:280px;background:${x[2]};color:#14101F`,'card')).join('')+e(120,880,a.length?`${a.length} action item${a.length>1?'s':''} created: ${a.join(', ')}`:'No action items created yet','','soft')+e(1566,872,'<button class="do" data-n="1">Replay</button>','width:234px;text-align:right')}}
+];
+// ribbon engine: every strand is 60 points that travel from one shape to the next
+const svg=$('#st svg');svg.innerHTML=R(5).map(()=>`<g fill="none" stroke-linejoin="round"><path stroke="#14101F"/><path/><path stroke="#fff" stroke-opacity=".28"/></g>`).join('');
+const gs=[...svg.children],hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const norm=s=>({...s,c:hex(s.c)}),lerp=(a,b,t)=>a+(b-a)*t;
+let now=R(5).map(i=>norm(X(ln(-400,700+i*60,-300,700+i*60),38,V))),from=now,to=now,t0=0,cI=0,sp=1,hold=0;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function frame(ts){now=to.map((b,i)=>{const a=from[i],q=calm?1:ease(Math.max(0,Math.min(1,(ts-t0-(hold+i*60)*sp)/(1100*sp))));return q==1?b:{p:b.p.map((p,k)=>[lerp(a.p[k][0],p[0],q),lerp(a.p[k][1],p[1],q)]),w:lerp(a.w,b.w,q),b:lerp(a.b,b.b,q),c:b.c.map((v,k)=>lerp(a.c[k],v,q))}});
+ now.forEach((s,i)=>{let D='';s.p.forEach((p,k)=>{const w=s.b&&!calm?s.b*sin(ts/900+k*.16+i):0;D+=(k?'L':'M')+p[0].toFixed(1)+' '+(p[1]+w).toFixed(1)});const[u,v,x]=gs[i].children;for(const z of[u,v,x])z.setAttribute('d',D);u.setAttribute('stroke-width',s.w+(s.w<110&&s.w>10?10:0));v.setAttribute('stroke-width',s.w);v.setAttribute('stroke',`rgb(${s.c.map(Math.round)})`);x.setAttribute('stroke-width',s.w<70?s.w*.1:0)});
+ requestAnimationFrame(frame)}
+const draw=()=>{d=0;$('#body').innerHTML=S[cI].h()};
+function extra(){$('#acts').innerHTML=cI==4?[['SCRUM-7','Login page'],['SCRUM-9','Payment screen']].map(([k,n])=>`<button data-mk="${k}|${n}" ${made[k]?'disabled':''}>${made[k]?'✓ '+made[k]+' created':'Create action: '+n}</button>`).join(''):cI==6?Object.keys(owner).map(n=>`<button data-re="${n}">Reassign ${n}</button>`).join(''):''}
+function still(){draw();document.querySelectorAll('#body .e').forEach(x=>x.style.animation='none');extra()}
+function go(n){cI=(n+10)%10;const s=S[cI];from=now;to=s.r().map(norm);t0=performance.now();hold=s.wait||0;draw();extra();
+ $('#bar').innerHTML=R(10).map(i=>`<i class="${i<=cI?'on':''}"></i>`).join('');$('#cnt').textContent=`${cI+1} / 10`;$('#nt').textContent=s.n;$('#np').textContent=s.m;
+ const c=$('#cup');if(c&&!calm){const b=t0,f=()=>{const q=Math.min(1,(performance.now()-b)/(1300*sp));c.textContent=Math.round(79*(1-Math.pow(1-q,3)))+'%';if(q<1&&c.isConnected)requestAnimationFrame(f)};f()}}
+function fit(){const full=document.body.classList.contains('full'),W=innerWidth,Hh=innerHeight,st=$('#st'),hd=$('#hold'),rot=full&&Hh>W;document.body.classList.toggle('rot',rot);
+ if(rot){const k=Math.min(W/1080,Hh/1920);st.style.transform=`translate(${(W+1080*k)/2}px,${(Hh-1920*k)/2}px) rotate(90deg) scale(${k})`}
+ else if(full){const k=Math.min(W/1920,Hh/1080);st.style.transform=`translate(${(W-1920*k)/2}px,${(Hh-1080*k)/2}px) scale(${k})`}
+ else{const w=Math.min(document.documentElement.clientWidth,Math.max(340,(Hh-190)*16/9));hd.style.width=w+'px';hd.style.height=w*9/16+'px';st.style.transform=`scale(${w/1920})`}}
+const dlg=$('#dlg'),show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},ok='<div class="r"><button class="p" data-x>Done</button></div>',sel=(l)=>`<label for="as">${l}</label><select id="as">${['Ada','Sam','Kofi','Jane','Tom'].map(x=>`<option>${x}</option>`).join('')}</select>`;
+const save=(b,f)=>{b.disabled=true;b.textContent='Saving…';setTimeout(()=>{if(dlg.open)f()},900)};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset;
+ if(a.n)go(cI+ +a.n);else if(b.id=='again'){const n=cI;now=S[(n+9)%10].r().map(norm);go(n)}
+ else if(b.id=='slow'){sp=sp==1?3:1;b.setAttribute('aria-pressed',sp>1);b.textContent=sp>1?'Normal':'Slow';document.documentElement.style.setProperty('--s',sp)}
+ else if(b.id=='present'||b.id=='pres2'){document.body.classList.add('full');fit()}else if(b.id=='close'){document.body.classList.remove('full');fit()}
+ else if('x'in a)dlg.close();else if(a.g){goal[+a.g[0]]=+a.g[1];still()}
+ else if(a.mk){const[k,n]=a.mk.split('|');show(`<h2>Create action item</h2><p>From ${k}, ${n}</p><label for="ti">Title</label><input id="ti" value="Find out why reviews stall, and add a second reviewer">${sel('Assignee')}<label for="du">Due date</label><input id="du" value="Dec 13"><div class="r"><button data-x>Cancel</button><button class="p" data-c="${k}">Create</button></div>`)}
+ else if(a.c)save(b,()=>{made[a.c]='SCRUM-'+nk++;still();show(`<h2>✓ ${made[a.c]} created</h2><p>Linked to ${a.c} and added to Sprint 5.</p>${ok}`)});
+ else if(a.re)show(`<h2>Reassign</h2><p>${a.re}, now with ${owner[a.re]}</p>${sel('Give it to')}<div class="r"><button data-x>Cancel</button><button class="p" data-v="${a.re}">Reassign</button></div>`);
+ else if(a.v)save(b,()=>{owner[a.v]=$('#as').value;still();show(`<h2>✓ Reassigned</h2><p>${a.v} now belongs to ${owner[a.v]}.</p>${ok}`)});
+});
+addEventListener('keydown',ev=>{if(dlg.open||/INPUT|SELECT/.test(ev.target.tagName))return;if(ev.key=='ArrowRight')go(cI+1);if(ev.key=='ArrowLeft')go(cI-1);if(ev.key=='Escape'){document.body.classList.remove('full');fit()}});
+addEventListener('resize',fit);fit();go(0);requestAnimationFrame(frame);
+}</script></body></html>

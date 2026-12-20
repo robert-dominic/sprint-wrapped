@@ -37,6 +37,35 @@ describe('bottlenecks', () => {
     expect(slide.more).toBe(0);
     expect(slide.all[0]).toMatchObject({ finished: false, alsoUnfinished: true, label: '9.6 days', usualLabel: '1.5 days' });
     expect(slide.all[1]).toMatchObject({ finished: true, alsoUnfinished: false });
+    expect(slide.all[0].where).toBe('in review');
+    expect(slide.title).toBe('Work got stuck in review');
+    expect(slide.sentence).toBe("2 items took far longer than this team's usual.");
+  });
+
+  it('adds "The worst 2:" when more items are behind "+ more", and words a single item', () => {
+    const many = makeInput({
+      issues: [
+        reviewed('A-1', 0, 10, 10), reviewed('A-2', 0, 10, 10), reviewed('A-3', 0, 10, 10), reviewed('A-4', 0, 10, 10),
+        reviewed('A-5', 0, 10, 60), reviewed('A-6', 0, 10, 70), reviewed('A-7', 0, 10, 80),
+      ],
+    });
+    expect(run(many).sentence).toBe("3 items took far longer than this team's usual. The worst 2:");
+    const one = makeInput({
+      issues: [reviewed('A-1', 0, 10, 10), reviewed('A-2', 0, 10, 10), reviewed('A-3', 0, 10, 10), reviewed('A-4', 0, 10, 100)],
+    });
+    expect(run(one).sentence).toBe("1 item took far longer than this team's usual.");
+  });
+
+  it('titles a slide led by waiting to start differently', () => {
+    const waiting = makeInput({
+      issues: [
+        reviewed('A-1', 10, 10, 10), reviewed('A-2', 10, 10, 10), reviewed('A-3', 10, 10, 10),
+        reviewed('A-4', 200, 10, 10),
+      ],
+    });
+    const slide = run(waiting);
+    expect(slide.top[0]).toMatchObject({ group: 'waiting', where: 'before it started' });
+    expect(slide.title).toBe('Work waited too long to start');
   });
 
   it('needs at least 5% of the sprint length', () => {

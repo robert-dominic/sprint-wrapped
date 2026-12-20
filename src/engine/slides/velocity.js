@@ -24,9 +24,9 @@ export function velocity(input, ctx) {
 
   const past = similar.slice(0, MAX_PAST_SPRINTS).reverse();
   const current = ctx.atEnd.filter((i) => ctx.isDoneAt(i, ctx.end)).length;
-  const usual = median(past.map(valueOf));
-  const from = Math.round(usual);
-  const to = Math.round(Math.max(usual, current));
+  const usual = Math.round(median(past.map(valueOf)));
+  const from = usual;
+  const to = Math.max(usual, current);
 
   return {
     id: 'velocity',
@@ -36,6 +36,6 @@ export function velocity(input, ctx) {
     ],
     usual,
     record: past.every((p) => current > valueOf(p)),
-    tip: { from, to, text: from === to ? `Plan about ${plural(from, 'item')}` : `Plan about ${from} to ${plural(to, 'item')}` },
+    tip: { from, to, text: from === to ? `Plan about ${plural(from, 'item')}.` : `Plan about ${from} to ${plural(to, 'item')}.` },
   };
 }

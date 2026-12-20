@@ -39,6 +39,7 @@ sprint-wrapped/
 │  ├─ engine/                 Vitest tests mirroring src/engine (+ sample.test.js, edgeCases.test.js)
 │  ├─ jira/                   tests for pure helpers in src/jira
 │  ├─ wrap/ · actions/ · storage/   tests for pure helpers in those folders
+│  ├─ ribbon/ · ui/           tests for the frontend's pure ribbon shapes and wording/fit rules
 │  └─ fixtures/               builders.js (input builders), edgeCases.js (edge-case sprints),
 │                             jira/ (raw Jira JSON shaped like the documented responses)
 └─ static/app/                FRONTEND (Custom UI, React + Vite)
@@ -46,21 +47,29 @@ sprint-wrapped/
       ├─ main.jsx · App.jsx    entry + screen routing (Home → Wrapping → Player)
       ├─ api.js               all invoke() calls in one place
       ├─ plural.js            display plural ("1 person", "2 items")
-      ├─ screens/             Home.jsx, Wrapping.jsx, StoryCheck.jsx (temporary, until
-      │                       the Player), Player.jsx
-      ├─ slides/              S01Overview.jsx … S10Summary.jsx
-      ├─ ribbon/              engine.js (morph loop), shapes.js (per-slide shapes from data)
-      ├─ components/          SlideFrame, SidePanel, Modal, ActionItemModal,
-      │                       ReassignModal, PersonCard, Avatar, Button,
-      │                       SprintRow, ProgressBar, Badge (Home); check/ (temporary
-      │                       action controls for StoryCheck)
-      ├─ styles/              tokens.css (slide colours, type, spacing), base.css,
-      │                       home.css (Jira design tokens)
+      ├─ dates.js             pure calendar helpers for the due date picker
+      ├─ route.js             pure: where the user is ↔ the page's URL path (Home, story, slide)
+      ├─ screens/             Home.jsx, Wrapping.jsx (Jira theme), Player.jsx (the story)
+      ├─ hooks/               useStory (story + actions, optimistic goals), useWindowHeight,
+      │                       useReducedMotion, useCountUp, useFocusTrap, useFitSize
+      ├─ slides/              S01Overview.jsx … S10Summary.jsx (data via props only),
+      │                       common.js (display helpers: names, "went to", metric titles),
+      │                       text.js (pure wording/zero rules), fit.js (pure title/text fitting)
+      ├─ ribbon/              engine.js (morph loop), shapes.js (pure: slide data → 5 strands,
+      │                       plus the layouts the slides share; tested in test/ribbon/),
+      │                       palette.js (story colours, person colours)
+      ├─ components/          Stage, SlideFrame, Ribbon, Popup, SidePanel, PanelLists (the six
+      │                       lists), ActionItemPopup, ReassignPopup, PersonCard, Celebration,
+      │                       Avatar, FitTitle, Icon, BusyButton, ColumnTrack, Select, DatePicker,
+      │                       Popover (their floating list/calendar), Tooltip; Home: SprintRow,
+      │                       ProgressBar, Badge, Skeleton
+      ├─ styles/              tokens.css (story colours, type, spacing), base.css,
+      │                       home.css (Home + Wrapping, Jira design tokens), player.css
       └─ assets/fonts/        Unbounded, Figtree (bundled files)
 ```
 
 ## Data flow
-`App` → `api.js` → `invoke('wrapSprint', { sprintId })` → resolver → `src/jira/*` fetches raw data → `engine/normalize` → `engine/buildStory` → cached in `storage/` → JSON back to the frontend → `Player` renders the slides in order, and `ribbon/shapes` turns each slide's numbers into strand shapes.
+`App` → `api.js` → `invoke('wrapStep', …)` ×4 → resolver → `src/jira/*` fetches raw data → `engine/normalize` → `engine/buildStory` → cached in `storage/` → JSON back to the frontend → `Player` renders the slides in order, and `ribbon/shapes` turns each slide's numbers into strand shapes.
 
 ## The slide data contract
 `buildStory` returns:

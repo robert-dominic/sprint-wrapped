@@ -9,6 +9,7 @@ export const AWARDS = [
   { id: 'unblocker', label: 'Unblocker', metric: 'reviews' },
   { id: 'bugSquasher', label: 'Bug squasher', metric: 'bugsFixed' },
   { id: 'organizer', label: 'Organizer', metric: 'organizing' },
+  { id: 'helper', label: 'Helper', metric: 'comments' },
 ];
 
 /**
@@ -16,7 +17,8 @@ export const AWARDS = [
  * - finished: items Done at completion, as assignee at completion
  * - reviews: moves out of a review column, made by someone other than the item's assignee at that moment
  * - bugsFixed: Bug items Done at completion, as assignee at completion
- * - comments: comments on sprint items in the window
+ * - comments: comments in the window on someone else's item (assigned to someone else at that
+ *   moment; when unassigned, created by someone else)
  * - organizing: sprint items they created, plus sprint moves and reassignments to someone else they made in the window
  */
 function metricsFor(ctx) {
@@ -38,7 +40,9 @@ function metricsFor(ctx) {
         add(change.by, 'reviews');
       }
     }
-    for (const comment of issue.comments) if (inWindow(comment.at)) add(comment.by, 'comments');
+    for (const comment of issue.comments) {
+      if (inWindow(comment.at) && (assigneeAt(issue, comment.at) ?? issue.creatorId) !== comment.by) add(comment.by, 'comments');
+    }
     add(issue.creatorId, 'organizing');
     for (const change of issue.sprintHistory) if (inWindow(change.at)) add(change.by, 'organizing');
     for (const change of issue.assigneeHistory) {

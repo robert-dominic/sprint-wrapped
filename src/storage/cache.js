@@ -2,7 +2,7 @@ import { kvs } from '@forge/kvs';
 import { splitText } from '../wrap/chunks.js';
 
 /** Bump when the story shape changes, so older cached stories are wrapped again. */
-export const STORY_VERSION = 2;
+export const STORY_VERSION = 4;
 
 /** @param {number | string} sprintId */
 const storyKey = (sprintId) => `story:${sprintId}`;

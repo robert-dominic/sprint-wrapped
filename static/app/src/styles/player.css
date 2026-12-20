@@ -1,0 +1,1587 @@
+/* The story player: Rodie's dark palette (tokens.css), whatever Jira's theme is.
+   Sizes are stage pixels on the 1920×1080 stage, which is scaled to fit (popups live inside the
+   stage, so they scale with it and are never larger than it; the side panel is drawn at stage
+   size in .stage-edge, scaled by the same k, flush with the player's right edge).
+
+   Type scale (one for every slide, popup and panel):
+     Hero    240  the one big number per slide (Unbounded)
+     Large    88  slide titles (shrink to fit 1 line, 2 at most) and card numbers (Unbounded)
+     Medium   40  names, card headings, item titles (Figtree bold; Unbounded with .h)
+     Small    32  labels, sentences, buttons
+     XSmall   25  meta: keys, dates, owners, tags
+   Spacing scale: 8 · 16 · 24 · 32 · 48 · 64. Slide margins: 120 at the sides; content from 132
+   (below the frame bar) to 950 (above the arrows). Slides flow (.flow); only things tied to a
+   ribbon shape are placed (.at), at positions from the shared layouts in ribbon/shapes.js. */
+
+.stage,
+.stage-edge {
+  --t-hero: 240px;
+  --t-large: 88px;
+  --t-medium: 40px;
+  --t-small: 32px;
+  --t-xsmall: 25px;
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 32px;
+  --s-5: 48px;
+  --s-6: 64px;
+}
+
+html.playing,
+html.playing body {
+  overflow: hidden;
+}
+
+/* The empty bands beside a scaled stage use the slide background, so the area reads as one stage. */
+.player {
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.player:fullscreen {
+  width: 100%;
+  height: 100%;
+}
+
+.stage-hold {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+/* The player-wide layer for the side panel: type and resets as on the stage. */
+.stage-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+
+.stage-edge > * {
+  pointer-events: auto;
+}
+
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  overflow: clip;
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+
+/* Resets with no weight (:where), so any class (.card, .btn, …) wins over them. */
+:where(.stage, .stage-edge) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.stage, .stage-edge) :where(button) {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+:where(.stage, .stage-edge) :where(button:disabled) {
+  cursor: default;
+}
+
+.stage :focus-visible,
+.stage-edge :focus-visible {
+  outline: 4px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+.stage p,
+.stage h1,
+.stage h2,
+.stage-edge p,
+.stage-edge h2 {
+  margin: 0;
+}
+
+/* Behind the stage, across the whole player: the ribbon runs full bleed (its view box is the
+   stage's coordinates widened to the player), while text stays on the 16:9 stage. */
+.stage-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ribbon {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* While a popup is open: dims the bands beside the stage (the popup's overlay dims the stage). */
+.band-dim {
+  position: absolute;
+  box-shadow: 0 0 0 4000px #07050CC9;
+  pointer-events: none;
+  animation: dim 0.2s ease-out both;
+}
+
+/* ---- Type ---- */
+
+.h {
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.t-hero {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: var(--t-hero);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.t-large {
+  font-size: var(--t-large);
+  line-height: 1;
+}
+
+.t-medium {
+  font-size: var(--t-medium);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.t-medium.h {
+  line-height: 1.15;
+}
+
+.t-small {
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+
+.t-xsmall {
+  font-size: var(--t-xsmall);
+  line-height: 1.3;
+}
+
+.fit-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+.zero {
+  color: var(--muted);
+}
+
+.blue { color: var(--blue); }
+.green { color: var(--green); }
+.coral { color: var(--coral); }
+.yellow { color: var(--yellow); }
+.green-bg { background: var(--green); }
+.coral-bg { background: var(--coral); }
+.yellow-bg { background: var(--yellow); }
+
+.center {
+  text-align: center;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.clamp-2,
+.clamp-3,
+.clamp-4 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.clamp-2 { -webkit-line-clamp: 2; }
+.clamp-3 { -webkit-line-clamp: 3; }
+.clamp-4 { -webkit-line-clamp: 4; }
+
+/* ---- Layout ---- */
+
+.slide {
+  position: absolute;
+  inset: 0;
+}
+
+.flow {
+  position: absolute;
+  left: 120px;
+  right: 120px;
+  top: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-3);
+}
+
+/* A title and its sentence belong together. */
+.flow > .fit-title + p,
+.head-left > .fit-title + p {
+  margin-top: calc(var(--s-1) * -1);
+}
+
+.at {
+  position: absolute;
+}
+
+.self-start {
+  align-self: flex-start;
+}
+
+.self-end {
+  align-self: flex-end;
+}
+
+/* Truncating text inside a chip keeps room for descenders. */
+.tag .ellipsis {
+  line-height: 1.25;
+}
+
+/* ---- Icons, centred content, busy buttons ---- */
+
+/* Line icons sized to the text and centred on it (see components/Icon.jsx). */
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Buttons and chips: content centred both ways; icon and text on one centre line. */
+.btn,
+.frame-button,
+.frame-arrow,
+.close-button,
+.hit,
+.status-chip,
+.tag,
+.award-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  line-height: 1;
+}
+
+.busy-button {
+  position: relative;
+}
+
+/* The label keeps the button's width while the spinner shows in its place. */
+.busy-label {
+  visibility: hidden;
+}
+
+.spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  border: 0.14em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn-primary.busy-button:disabled {
+  opacity: 1;
+}
+
+.head-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  max-width: 1080px;
+}
+
+/* ---- Entrances: content rises in 110 ms apart ---- */
+
+.e {
+  animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--d, 0) * 110ms + 200ms) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .e {
+    animation: none;
+  }
+}
+
+/* ---- Clickable vs plain: anything clickable looks it ---- */
+
+.link {
+  color: var(--blue) !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.15s;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.quiet-link {
+  color: var(--soft) !important;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.quiet-link:hover {
+  color: var(--ink) !important;
+}
+
+.view {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.card-button {
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.card-button:hover {
+  background: #2E2445 !important;
+}
+
+.card-button:hover .view {
+  text-decoration: underline;
+}
+
+/* ---- Frame ---- */
+
+.frame-top {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 40px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-xsmall);
+  z-index: 2;
+}
+
+.frame-progress {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame-progress li {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  transition: background 0.4s;
+}
+
+.frame-progress li.on {
+  background: var(--ink);
+}
+
+.frame-name {
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-button {
+  min-height: 56px;
+  padding: 0 var(--s-3) !important;
+  border-radius: 16px;
+  background: var(--card) !important;
+  font-weight: 700;
+}
+
+.frame-button:hover,
+.frame-arrow:hover:not(:disabled) {
+  background: var(--button) !important;
+}
+
+.frame-close {
+  width: 72px;
+  padding: 0 !important;
+  font-size: var(--t-small);
+}
+
+.frame-tip {
+  position: absolute;
+  right: 0;
+  top: 76px;
+  max-width: 760px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 16px;
+  background: var(--card);
+  font-size: var(--t-xsmall);
+  z-index: 3;
+}
+
+.frame-arrow {
+  position: absolute;
+  top: 980px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--card) !important;
+  font-size: var(--t-small);
+  z-index: 2;
+}
+
+.frame-arrow:disabled {
+  opacity: 0.35;
+}
+
+.frame-previous {
+  left: 60px;
+}
+
+.frame-next {
+  right: 60px;
+}
+
+.frame-count {
+  position: absolute;
+  left: 860px;
+  width: 200px;
+  top: 996px;
+  text-align: center;
+  font-size: var(--t-xsmall);
+  color: var(--soft);
+}
+
+/* ---- Shared pieces ---- */
+
+.card {
+  background: var(--card);
+  border-radius: 28px;
+  padding: var(--s-3) var(--s-4);
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  border: 4px solid var(--bg);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 0 var(--s-4) !important;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: var(--t-small);
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.btn-small {
+  min-height: 52px;
+  padding: 0 var(--s-3) !important;
+  border-radius: 14px;
+  font-size: var(--t-xsmall);
+}
+
+.btn-primary {
+  background: var(--blue) !important;
+  color: var(--bg) !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #8AB4F5 !important;
+}
+
+.btn-primary:disabled {
+  opacity: 0.75;
+}
+
+.btn-secondary {
+  background: var(--button) !important;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #4A3F63 !important;
+}
+
+/* A done state, not a button. */
+.status-chip {
+  align-self: flex-start;
+  min-height: 52px;
+  padding: 0 var(--s-3);
+  border-radius: 14px;
+  background: var(--blue-done);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.tag {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 40px;
+  border-radius: 30px;
+  padding: 0 var(--s-2);
+  font-size: var(--t-xsmall);
+  font-weight: 700;
+  background: var(--line);
+  white-space: nowrap;
+}
+
+.tag-coral {
+  background: var(--coral);
+  color: var(--bg);
+}
+
+.tag-green {
+  background: var(--green);
+  color: var(--bg);
+}
+
+.tag-yellow {
+  background: var(--yellow);
+  color: var(--bg);
+}
+
+.inline-error {
+  margin-top: var(--s-2) !important;
+  color: var(--coral);
+}
+
+/* ---- Slides 1 and 2 ---- */
+
+.goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* Goals as a list: a small marker before each, even spacing. */
+.goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-list li {
+  position: relative;
+  padding-left: var(--s-4);
+}
+
+.goal-list li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: calc(0.65em - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.people-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.avatar-stack {
+  display: flex;
+}
+
+.avatar-stack .avatar + .avatar {
+  margin-left: -12px;
+}
+
+.goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.goal-answers {
+  display: flex;
+  gap: var(--s-1);
+  flex: none;
+}
+
+.hit {
+  min-height: 52px;
+  padding: 0 var(--s-3) !important;
+  border-radius: 14px;
+  background: var(--button) !important;
+  font-size: var(--t-xsmall);
+  font-weight: 700;
+}
+
+.hit:hover {
+  background: #4A3F63 !important;
+}
+
+.hit-hit[aria-pressed='true'] {
+  background: var(--green) !important;
+  color: var(--bg) !important;
+}
+
+.hit-missed[aria-pressed='true'] {
+  background: var(--coral) !important;
+  color: var(--bg) !important;
+}
+
+/* ---- Slide 3 ---- */
+
+.scope-grid {
+  display: grid;
+  grid-template-columns: 360px 360px minmax(0, 1fr);
+  grid-template-rows: 172px 172px;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.scope-grid > :nth-child(1) { grid-area: 1 / 1; }
+.scope-grid > :nth-child(2) { grid-area: 1 / 2; }
+.scope-grid > :nth-child(3) { grid-area: 2 / 1; }
+.scope-grid > :nth-child(4) { grid-area: 2 / 2; }
+.scope-grid > :nth-child(5) { grid-area: 1 / 3; }
+.scope-grid > :nth-child(6) { grid-area: 2 / 3; }
+
+.stat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.stat-card .view {
+  position: absolute;
+  right: var(--s-4);
+  bottom: var(--s-3);
+}
+
+/* Same inner padding as the number cards (.card); content starts at the top padding and
+   "+ N more" sits on the bottom padding. S03Scope shows only the rows that fit between them. */
+.change-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.change-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* "+ N more" in a short-list card: bottom right, like "View ›". */
+.card-more {
+  align-self: flex-end;
+  margin-top: auto;
+}
+
+/* ---- Slide 4 ---- */
+
+/* "55%" then the group name, each on one line (the size steps down instead of wrapping). */
+.time-label {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+/* ---- Slide 5 ---- */
+
+.card-row {
+  display: flex;
+  gap: var(--s-5);
+  margin-top: var(--s-4);
+}
+
+.bottleneck-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.stuck-bar {
+  height: 18px;
+  border-radius: 9px;
+}
+
+.usual-bar {
+  background: var(--muted);
+  margin-top: calc(var(--s-1) * -1);
+}
+
+.bottleneck-card .btn,
+.bottleneck-card .status-chip {
+  align-self: flex-start;
+  margin-top: var(--s-1);
+}
+
+/* ---- Slide 6 ---- */
+
+.person-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  overflow: hidden;
+}
+
+.person-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.standout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.award-inline {
+  color: var(--soft);
+}
+
+.award-pill {
+  padding: var(--s-2) var(--s-3);
+  border-radius: 20px;
+  color: var(--bg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Slide 7 ---- */
+
+.row-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+/* Name (meta line with "Also a bottleneck" at its end) · track · where it went · Reassign, centred
+   in the row; fixed side columns, so every row's right side is identical. */
+.unfinished-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 640px 220px auto;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 160px;
+  padding: var(--s-4) var(--s-5);
+}
+
+.unfinished-name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.unfinished-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.tag-small {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.went-tag {
+  justify-self: end;
+}
+
+/* Slots with clear space between, each name centred under its own bar. */
+.column-track {
+  display: flex;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.column-track li {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--soft);
+}
+
+.track-bar {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  margin-bottom: var(--s-1);
+  background: var(--line);
+}
+
+.column-track li.reached .track-bar {
+  background: var(--blue);
+}
+
+.column-track li[aria-current='step'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.track-name {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* ---- Slide 8 ---- */
+
+.old-column {
+  position: absolute;
+  background: var(--dim);
+}
+
+.on-yellow {
+  color: var(--bg);
+}
+
+/* In the gutter left of the columns, centred on the usual line, on the slide background. */
+.usual-label {
+  padding: var(--s-1) var(--s-2);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--purple);
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+/* ---- Slide 9 ---- */
+
+.bar-button {
+  position: absolute;
+  background: transparent;
+}
+
+/* One label per part of the bar, centred in its height. */
+.bar-text {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--s-4);
+  color: var(--bg);
+  white-space: nowrap;
+}
+
+.bar-view {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--s-1));
+}
+
+.bar-button:hover .bar-view {
+  text-decoration: underline;
+}
+
+.quality-row {
+  position: absolute;
+  left: 120px;
+  right: 120px;
+  top: 560px;
+  height: 340px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: var(--s-3);
+}
+
+/* Every stat card: label on one line, then value (so values line up across cards), then the
+   caption under it, with fixed steps between. */
+.quality-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--s-4);
+}
+
+.stat-label {
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-value {
+  margin-top: var(--s-2) !important;
+  line-height: 1.1;
+}
+
+.stat-value + p {
+  margin-top: var(--s-1) !important;
+}
+
+/* Open bugs: one row each, a coral dot, the title on one line, then priority tag and person;
+   thin dividers between rows. */
+.open-bugs {
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.open-bug {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: 12px 0;
+  min-width: 0;
+}
+
+.open-bug + .open-bug {
+  border-top: 2px solid var(--line);
+}
+
+.bug-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 15px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+.open-bug-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.open-bug-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.tag-grey {
+  background: var(--line);
+  color: var(--ink);
+}
+
+/* ---- Slide 10 ---- */
+
+/* Cards, the bottom row and the quiet "Wrap again" link stack, so a card that grows pushes the
+   rows below it instead of running into them. */
+.summary-body {
+  position: absolute;
+  left: 120px;
+  right: 120px;
+  top: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.summary-cards {
+  display: flex;
+  gap: var(--s-4);
+  min-height: 260px;
+}
+
+/* Filled with colour, dark text (as in Rodie's frame). */
+.card.summary-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  color: var(--bg);
+}
+
+.summary-text {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.card.green-bg { background: var(--green); }
+.card.coral-bg { background: var(--coral); }
+.card.yellow-bg { background: var(--yellow); }
+
+.summary-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.summary-actions {
+  min-width: 0;
+}
+
+.summary-buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+.celebration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---- Popups and side panel ---- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: #07050CC9;
+  animation: dim 0.2s ease-out both;
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+.popup {
+  width: 920px;
+  max-height: 960px;
+  overflow: auto;
+  padding: var(--s-5);
+  border-radius: 32px;
+  background: var(--card);
+  animation: pop 0.25s ease-out both;
+}
+
+.popup-wide {
+  width: 800px;
+}
+
+/* Person card: landscape, everything visible, no inner scroll. */
+.popup-landscape {
+  width: 1240px;
+  overflow: visible;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+.popup-head,
+.side-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.popup-titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.close-button {
+  flex: none;
+  width: 64px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--bg) !important;
+  font-size: var(--t-small);
+}
+
+.close-button:hover {
+  background: var(--button) !important;
+}
+
+.popup label {
+  display: block;
+  margin: var(--s-3) 0 var(--s-1);
+  font-size: var(--t-xsmall);
+  font-weight: 700;
+}
+
+/* Every form field looks the same: text input, note, our dropdown and our date field. */
+.popup .field {
+  width: 100%;
+  min-height: 80px;
+  padding: 0 var(--s-3);
+  border: 3px solid var(--field-border);
+  border-radius: 16px;
+  background: var(--bg);
+  font-size: var(--t-small);
+  color-scheme: dark;
+  transition: border-color 0.15s;
+}
+
+.popup .field:hover {
+  border-color: var(--blue);
+}
+
+/* A focused field shows only its own border, in blue: no outline, ring or glow. This overrides
+   the stage-wide yellow :focus-visible outline above, which text inputs get on every focus. */
+.popup .field:focus,
+.popup .field:focus-visible,
+.popup .field[aria-expanded='true'] {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--blue);
+}
+
+.popup textarea.field {
+  padding: var(--s-2) var(--s-3);
+  resize: vertical;
+}
+
+.popup .select-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.date-field {
+  display: flex;
+  gap: var(--s-1);
+}
+
+.field-clear {
+  flex: none;
+  width: 80px;
+  border-radius: 16px;
+  background: var(--bg) !important;
+}
+
+.field-clear:hover {
+  background: var(--button) !important;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+/* Dropdown lists and the calendar, drawn on the stage above the popup. */
+.popover {
+  position: absolute;
+  z-index: 30;
+  padding: var(--s-1);
+  border: 3px solid var(--field-border);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 24px 64px #07050CAA;
+  font-size: var(--t-small);
+  line-height: 1.3;
+  animation: pop 0.15s ease-out both;
+}
+
+.select-list {
+  max-height: 440px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue) transparent;
+}
+
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 72px;
+  padding: var(--s-1) var(--s-2);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.select-option.active {
+  background: var(--line);
+}
+
+.select-option[aria-selected='true'] {
+  font-weight: 700;
+}
+
+.calendar {
+  padding: var(--s-3);
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s-1);
+}
+
+.calendar-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--bg) !important;
+}
+
+.calendar-step:disabled {
+  opacity: 0.35;
+}
+
+.calendar-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-xsmall);
+}
+
+.calendar-grid th {
+  padding: 4px 0;
+  font-weight: 600;
+}
+
+.calendar-grid td {
+  padding: 2px;
+  text-align: center;
+}
+
+.day {
+  width: 64px;
+  height: 56px;
+  border-radius: 14px;
+}
+
+.day:hover:not(:disabled) {
+  background: var(--line) !important;
+}
+
+.day-today {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+.day.day-on {
+  background: var(--blue) !important;
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.day:disabled {
+  color: var(--dim);
+}
+
+/* The story's hover tip: one plain line, above its target (below it near the top). */
+.tooltip {
+  position: absolute;
+  z-index: 40;
+  width: max-content;
+  max-width: 560px;
+  padding: var(--s-1) var(--s-2);
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: dim 0.15s ease-out both;
+}
+
+.tooltip-below {
+  transform: translate(-50%, 0);
+}
+
+/* Two labels in one place (Copy summary / Copied), so the button keeps its width. */
+.swap {
+  display: inline-grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+}
+
+.swap > .gone {
+  visibility: hidden;
+}
+
+.popup-note {
+  margin-top: var(--s-3) !important;
+  font-size: var(--t-xsmall);
+}
+
+.popup-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+
+.person-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.person-id {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.person-awards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+
+.metric-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 180px;
+  padding: var(--s-3);
+  border-radius: 24px;
+  background: var(--bg);
+}
+
+.overlay-panel {
+  display: block;
+}
+
+/* Drawn at stage size, scaled by k from the top right corner of the player. */
+.side-panel-box {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 680px;
+  transform-origin: 100% 0;
+}
+
+/* The drawer slides in from the edge (a transform, so nothing around it moves). */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-body);
+  animation: slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Closing: the drawer slides back out the way it came, and the dim fades. */
+.overlay-panel.leaving {
+  animation: undim 0.25s ease-in both;
+}
+
+.leaving .side-panel {
+  animation: slide-out 0.25s cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+@keyframes slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes undim {
+  to {
+    opacity: 0;
+  }
+}
+
+.side-panel-head {
+  padding: var(--s-5) var(--s-5) var(--s-3);
+}
+
+.side-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 0 var(--s-5) var(--s-5);
+}
+
+/* Brand scroll bars: thin, blue thumb, transparent track. */
+.side-panel-body,
+.popup {
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue) transparent;
+}
+
+.side-panel-body::-webkit-scrollbar,
+.popup::-webkit-scrollbar {
+  width: 8px;
+}
+
+.side-panel-body::-webkit-scrollbar-track,
+.popup::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.side-panel-body::-webkit-scrollbar-thumb,
+.popup::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--blue);
+}
+
+.panel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.panel-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.panel-row-side {
+  max-width: 220px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .popup,
+  .popover,
+  .band-dim,
+  .tooltip,
+  .side-panel {
+    animation: none;
+  }
+}

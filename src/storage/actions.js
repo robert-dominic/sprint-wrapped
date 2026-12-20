@@ -51,3 +51,12 @@ export async function saveGoal(sprintId, index, value) {
   await kvs.set(goalsKey(sprintId), goals);
   return goals;
 }
+
+/**
+ * Replaces the remembered actions (used to fill in details read later from Jira).
+ * @param {number | string} sprintId
+ * @param {import('./records.js').Actions} actions
+ */
+export async function saveActions(sprintId, actions) {
+  await kvs.set(actionsKey(sprintId), actions);
+}

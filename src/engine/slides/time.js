@@ -7,14 +7,9 @@ export const GROUP_LABELS = {
   review: 'Waiting for review',
 };
 
-const SENTENCES = {
-  waiting: (pct) => `Most item-time (${pct}%) was spent waiting to start.`,
-  working: (pct) => `Most item-time (${pct}%) was spent being worked on.`,
-  review: (pct) => `Most item-time (${pct}%) was spent waiting for review.`,
-};
-
 /**
- * Slide 4: where the item-time went, per board column and per group.
+ * Slide 4: where the item-time went, per board column and per group. The headline is the largest
+ * group (the first in board order on equal time); `tiedWith` lists the groups showing the same %.
  * Null when no item spent time in a non-Done column.
  * @param {import('../types.js').EngineInput} input
  * @param {ReturnType<typeof import('../context.js').createContext>} ctx
@@ -38,13 +33,13 @@ export function time(input, ctx) {
   const groups = groupIds.map((id, i) => ({ id, label: GROUP_LABELS[id], ms: groupMs[i], pct: groupPct[i] }));
   const columnPct = percentages(perColumn.map((c) => c.ms));
   const headline = groups.reduce((best, g) => (g.ms > best.ms ? g : best));
+  const tiedWith = groups.filter((g) => g.id !== headline.id && g.pct === headline.pct).map((g) => g.id);
 
   return {
     id: 'time',
     totalMs,
     groups,
     columns: perColumn.map((c, i) => ({ ...c, pct: columnPct[i] })),
-    headline: { id: headline.id, label: headline.label, pct: headline.pct },
-    sentence: SENTENCES[headline.id](headline.pct),
+    headline: { id: headline.id, label: headline.label, pct: headline.pct, tiedWith },
   };
 }

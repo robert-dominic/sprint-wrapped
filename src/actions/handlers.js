@@ -1,5 +1,10 @@
 import { getStory } from '../storage/cache.js';
-import { getActions, saveCreated, saveReassigned, getGoals, saveGoal } from '../storage/actions.js';
+import { getActions, saveActions, saveCreated, saveReassigned, getGoals, saveGoal } from '../storage/actions.js';
+import { keysWithoutSprint, withSprintNames } from '../storage/records.js';
+import { searchAll } from '../jira/search.js';
+import { getFields } from '../jira/meta.js';
+import { keysJql } from '../jira/jql.js';
+import { currentSprintName } from '../jira/sprintRules.js';
 import { sprintInProject } from '../wrap/steps.js';
 import { nextSprintAfter } from '../jira/sprints.js';
 import { actionIssueType, createIssue, linkIssues, moveToSprint, assign, addComment } from '../jira/actions.js';
@@ -28,13 +33,16 @@ async function loadStory(projectKey, sprintId) {
  * (the created item, the new assignee) already happened.
  * @param {string[]} warnings
  * @param {() => Promise<void>} write
+ * @returns {Promise<boolean>} whether it succeeded
  */
 async function followUp(warnings, write) {
   try {
     await write();
+    return true;
   } catch (error) {
     if (!(error instanceof ActionError)) throw error;
     warnings.push(error.message);
+    return false;
   }
 }
 
@@ -47,8 +55,32 @@ export async function storyWithState(projectKey, sprintId) {
   await sprintInProject(projectKey, sprintId);
   const story = await getStory(sprintId);
   if (!story) return null;
-  const [goals, actions] = await Promise.all([getGoals(sprintId), getActions(sprintId)]);
-  return { story, goals, actions };
+  const [goals, saved] = await Promise.all([getGoals(sprintId), getActions(sprintId)]);
+  return { story, goals, actions: await withCurrentSprints(sprintId, saved) };
+}
+
+/**
+ * Action items saved before their sprint was remembered: reads the sprint each one is in now
+ * from Jira (as the user) and remembers it. If that read fails, the sprint stays unknown (never
+ * "Backlog") and the failure is logged.
+ * @param {number} sprintId
+ * @param {import('../storage/records.js').Actions} actions
+ */
+async function withCurrentSprints(sprintId, actions) {
+  const keys = keysWithoutSprint(actions);
+  if (keys.length === 0) return actions;
+  try {
+    const { sprintFieldId } = await getFields();
+    if (!sprintFieldId) return actions;
+    const issues = await searchAll(keysJql(keys), [sprintFieldId]);
+    const names = new Map(issues.map((issue) => [issue.key, currentSprintName(issue.fields?.[sprintFieldId])]));
+    const filled = withSprintNames(actions, names);
+    await saveActions(sprintId, filled);
+    return filled;
+  } catch (error) {
+    console.error('action item sprints unknown', { sprintId, keys, message: error?.message });
+    return actions;
+  }
 }
 
 /**
@@ -88,9 +120,17 @@ export async function createActionItem(projectKey, sprintId, payload) {
   const warnings = [];
   await followUp(warnings, () => linkIssues(key, bottleneck.key));
   const next = await nextSprintAfter(board.id, sprintId);
-  if (next) await followUp(warnings, () => moveToSprint(next.id, [key]));
+  const moved = next ? await followUp(warnings, () => moveToSprint(next.id, [key])) : false;
 
-  await saveCreated(sprintId, { fromKey: bottleneck.key, key, title: title.value, assigneeId, at: new Date().toISOString() });
+  await saveCreated(sprintId, {
+    fromKey: bottleneck.key,
+    key,
+    title: title.value,
+    assigneeId,
+    dueDate: dueDate.value,
+    sprintName: moved ? next.name : null,
+    at: new Date().toISOString(),
+  });
   return { ok: true, key, url: `/browse/${key}`, sprint: next, warnings };
 }
 

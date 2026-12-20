@@ -1,1 +1,1 @@
-The ribbon: `engine.js` (requestAnimationFrame morph loop) and `shapes.js` (per-slide strand shapes from slide data). Ported from the designer's prototype in `docs/design/`.
+The ribbon: `engine.js` (requestAnimationFrame morph loop), `shapes.js` (pure: slide data → 5 strands of 60 points, plus the layouts the slides share) and `palette.js`. Ported from Rodie's prototype in `docs/design/ribbon-prototype.html`. Tests: `test/ribbon/`.

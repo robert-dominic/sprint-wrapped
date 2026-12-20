@@ -1,4 +1,6 @@
 import { median } from '../util/stats.js';
+import { inColumn } from '../util/labels.js';
+import { plural } from '../util/plural.js';
 
 /** A column needs this many items through it to use its own median. */
 export const MIN_ITEMS_FOR_COLUMN_MEDIAN = 3;
@@ -6,6 +8,16 @@ export const MIN_ITEMS_FOR_COLUMN_MEDIAN = 3;
 export const USUAL_FACTOR = 2;
 /** ...and at least this share of the sprint's length. */
 export const MIN_SHARE_OF_SPRINT = 0.05;
+
+/**
+ * How a bottleneck's time reads after its duration: "1.7 days before it started" for a column
+ * where work waits to start (To Do), else "in review", "in QA" (inColumn).
+ * @param {string} column
+ * @param {string | undefined} group
+ */
+export function whereFor(column, group) {
+  return group === 'waiting' ? 'before it started' : inColumn(column);
+}
 
 /**
  * Slide 5: items stuck in a column much longer than usual.
@@ -43,6 +55,7 @@ export function bottlenecks(input, ctx) {
         summary: issue.summary,
         assigneeId: issue.assigneeId,
         column,
+        where: whereFor(column, ctx.columnGroups.get(column)),
         group: ctx.columnGroups.get(column),
         timeMs: ms,
         usualMs: usual,
@@ -54,5 +67,8 @@ export function bottlenecks(input, ctx) {
     });
 
   if (all.length === 0) return null;
-  return { id: 'bottlenecks', all, top: all.slice(0, 2), more: Math.max(0, all.length - 2) };
+  const first = all[0];
+  const title = first.group === 'waiting' ? 'Work waited too long to start' : `Work got stuck ${first.where}`;
+  const sentence = `${plural(all.length, 'item')} took far longer than this team's usual.${all.length > 2 ? ' The worst 2:' : ''}`;
+  return { id: 'bottlenecks', title, sentence, all, top: all.slice(0, 2), more: Math.max(0, all.length - 2) };
 }

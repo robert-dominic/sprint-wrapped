@@ -1,7 +1,8 @@
 /** Pure updates of the remembered actions and goal answers. */
 
 /**
- * @typedef {{ fromKey: string, key: string, title: string, assigneeId: string | null, at: string }} Created
+ * @typedef {{ fromKey: string, key: string, title: string, assigneeId: string | null, dueDate?: string | null,
+ *   sprintName?: string | null, at: string }} Created sprintName: the sprint it was moved into, null = backlog
  * @typedef {{ key: string, from: string | null, to: string, at: string }} Reassigned
  * @typedef {{ created: Created[], reassigned: Reassigned[] }} Actions
  */
@@ -44,4 +45,27 @@ export function applyGoal(goals, index, value) {
   if (value === null) delete next[index];
   else next[index] = value;
   return next;
+}
+
+/**
+ * Keys of action items saved before the sprint they went into was remembered (no `sprintName`
+ * at all; null means the backlog).
+ * @param {Actions} actions
+ * @returns {string[]}
+ */
+export function keysWithoutSprint(actions) {
+  return actions.created.filter((c) => !Object.hasOwn(c, 'sprintName')).map((c) => c.key);
+}
+
+/**
+ * Fills in `sprintName` for the keys found (key → sprint name, null = backlog); others unchanged.
+ * @param {Actions} actions
+ * @param {Map<string, string | null>} names
+ * @returns {Actions}
+ */
+export function withSprintNames(actions, names) {
+  return {
+    ...actions,
+    created: actions.created.map((c) => (!Object.hasOwn(c, 'sprintName') && names.has(c.key) ? { ...c, sprintName: names.get(c.key) } : c)),
+  };
 }

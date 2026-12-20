@@ -23,10 +23,11 @@ describe('unfinished', () => {
   it('lists open items with where they stopped and went', () => {
     const slide = run(input, ['A-2']);
     expect(slide.items).toEqual([
-      { key: 'A-2', summary: 'Item', assigneeId: 'u1', points: 5, stoppedIn: 'In Review', went: { kind: 'next', sprintId: 11, sprintName: 'Sprint 2' }, alsoBottleneck: true, addedMidSprint: false },
-      { key: 'A-3', summary: 'Item', assigneeId: 'u1', points: 2, stoppedIn: 'To Do', went: { kind: 'next', sprintId: 11, sprintName: 'Sprint 2' }, alsoBottleneck: false, addedMidSprint: true },
-      { key: 'A-4', summary: 'Item', assigneeId: 'u1', points: 1, stoppedIn: 'To Do', went: { kind: 'backlog' }, alsoBottleneck: false, addedMidSprint: true },
+      { key: 'A-2', summary: 'Item', assigneeId: 'u1', points: 5, stoppedIn: 'In Review', stoppedIndex: 2, went: { kind: 'next', sprintId: 11, sprintName: 'Sprint 2' }, alsoBottleneck: true, addedMidSprint: false },
+      { key: 'A-3', summary: 'Item', assigneeId: 'u1', points: 2, stoppedIn: 'To Do', stoppedIndex: 0, went: { kind: 'next', sprintId: 11, sprintName: 'Sprint 2' }, alsoBottleneck: false, addedMidSprint: true },
+      { key: 'A-4', summary: 'Item', assigneeId: 'u1', points: 1, stoppedIn: 'To Do', stoppedIndex: 0, went: { kind: 'backlog' }, alsoBottleneck: false, addedMidSprint: true },
     ]);
+    expect(slide.columns).toEqual(input.columns.map((c) => c.name));
     expect(slide).toMatchObject({ count: 3, points: { total: 8, missingCount: 0 }, toNext: 2, toBacklog: 1, nextSprintName: 'Sprint 2' });
   });
 

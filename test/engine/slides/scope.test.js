@@ -23,13 +23,20 @@ describe('scope', () => {
     const slide = run(input);
     expect(slide).toMatchObject({ plannedAtStart: 6, atEnd: 6, netPct: 0 });
     expect(slide.added).toEqual([
-      { key: 'A-7', summary: 'Item', by: 'u2', at: at(50), day: 'Day 3' },
-      { key: 'A-8', summary: 'Item', by: 'u2', at: at(60), day: 'Day 3' },
+      { key: 'A-7', summary: 'Item', by: 'u2', at: at(50), day: 'Day 3', finished: false },
+      { key: 'A-8', summary: 'Item', by: 'u2', at: at(60), day: 'Day 3', finished: false },
     ]);
     expect(slide.removed).toEqual([
       { key: 'A-5', summary: 'Item', by: 'u2', at: at(30), day: 'Day 2', went: { kind: 'backlog' } },
       { key: 'A-6', summary: 'Item', by: 'u1', at: at(40), day: 'Day 2', went: { kind: 'next', sprintId: 11, sprintName: 'Sprint 2' } },
     ]);
+  });
+
+  it('marks added items that were Done at completion', () => {
+    const input = makeInput({
+      issues: [planned('A-1'), issue({ key: 'A-2', created: at(20), statusHistory: [{ at: at(30), from: '1', to: '4', by: 'u1' }] })],
+    });
+    expect(run(input).added).toMatchObject([{ key: 'A-2', finished: true }]);
   });
 
   it('counts an item added and removed again in both lists', () => {

@@ -1,14 +1,22 @@
+/* Story slides only (Rodie's palette, sampled from the frames; see docs/design/figma-index.md).
+   Home and Wrapping take their colours from Atlassian design tokens instead. */
 :root {
   /* Colours */
   --bg: #14101F;
   --card: #241C36;
   --ink: #FFF4E6;
   --soft: #BFB4CC;
-  --violet: #8E7CFF;
-  --teal: #3DD6C6;
-  --coral: #FF6B4A;
-  --yellow: #FFC94D;
-  --pink: #FF9BC8;
+  --line: #453A5C;
+  --dim: #51456B;
+  --muted: #75678F;
+  --button: #3A3050;
+  --field-border: #8577A0;
+  --blue: #669DF1;
+  --blue-done: #4F70B0;
+  --green: #4BCE97;
+  --coral: #F87168;
+  --yellow: #EED12B;
+  --purple: #C97CF4;
 
   /* Type */
   --font-head: "Unbounded", system-ui, sans-serif;

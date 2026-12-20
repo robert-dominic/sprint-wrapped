@@ -1,4 +1,5 @@
 import { round1 } from '../util/stats.js';
+import { inColumn } from '../util/labels.js';
 
 /** Jira's limit for a work item summary. */
 export const MAX_TITLE = 255;
@@ -6,7 +7,7 @@ export const MAX_TITLE = 255;
 const OPENERS = {
   review: (b) => `Unblock reviews: ${b.key} waited ${b.label} in review`,
   waiting: (b) => `Start work sooner: ${b.key} waited ${b.label} before it started`,
-  working: (b) => `Unstick work: ${b.key} spent ${b.label} in ${b.column}`,
+  working: (b) => `Unstick work: ${b.key} spent ${b.label} ${inColumn(b.column)}`,
 };
 
 const NEXT_STEPS = {
@@ -25,11 +26,11 @@ export function suggestActionItem(bottleneck, story) {
   const group = OPENERS[bottleneck.group] ? bottleneck.group : 'working';
   const title = OPENERS[group](bottleneck).slice(0, MAX_TITLE);
   const times = bottleneck.usualMs > 0 ? round1(bottleneck.timeMs / bottleneck.usualMs) : null;
-  const comparison = times
-    ? `The usual time there was ${bottleneck.usualLabel}, so it took ${times}× as long.`
-    : `The usual time there was ${bottleneck.usualLabel}.`;
+  const usual = group === 'waiting' ? `Most items started within about ${bottleneck.usualLabel}` : `The usual time there was ${bottleneck.usualLabel}`;
+  const comparison = times ? `${usual}, so it took ${times}× as long.` : `${usual}.`;
+  const what = group === 'waiting' ? `waited ${bottleneck.label} before it started` : `spent ${bottleneck.label} ${inColumn(bottleneck.column)}`;
   const description = [
-    `${bottleneck.key} "${bottleneck.summary}" spent ${bottleneck.label} in ${bottleneck.column} during ${story.sprint.name} (${story.sprint.range}). ${comparison}`,
+    `${bottleneck.key} "${bottleneck.summary}" ${what} during ${story.sprint.name} (${story.sprint.range}). ${comparison}`,
     NEXT_STEPS[group],
     `Created from Sprint Wrapped.`,
   ].join('\n\n');

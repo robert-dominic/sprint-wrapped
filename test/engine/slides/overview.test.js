@@ -19,7 +19,7 @@ describe('overview', () => {
     expect(slide).toMatchObject({
       id: 'overview',
       name: 'Sprint 7',
-      range: 'Jan 5 – Jan 15',
+      range: 'Jan 5 to Jan 15',
       length: { value: 10, unit: 'days' },
       itemCount: 1,
       goals: ['Sign up', 'Pay'],

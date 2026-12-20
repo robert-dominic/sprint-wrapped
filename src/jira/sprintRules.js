@@ -29,3 +29,16 @@ export function pickPastSprints(sprints, currentId, completedIso, limit = 6) {
     .sort((a, b) => ms(b.completed) - ms(a.completed))
     .slice(0, limit);
 }
+
+/**
+ * The sprint a work item is in now, from its Sprint field value (every sprint it was ever in):
+ * the active one, else the first future one, else the last closed one; null when it is in none
+ * (the backlog).
+ * @param {Array<{ name: string, state: string }> | null | undefined} sprints
+ * @returns {string | null}
+ */
+export function currentSprintName(sprints) {
+  const list = Array.isArray(sprints) ? sprints : [];
+  const pick = list.find((s) => s.state === 'active') ?? list.find((s) => s.state === 'future') ?? list[list.length - 1];
+  return pick?.name ?? null;
+}

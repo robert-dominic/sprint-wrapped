@@ -2,11 +2,11 @@
 
 /** What each action does, for "You don't have permission to …" and "Jira couldn't … right now". */
 const VERBS = {
-  create: 'create work items',
-  link: 'link work items',
-  sprint: 'add work items to the next sprint',
-  assign: 'assign work items',
-  comment: 'comment on work items',
+  create: 'create items',
+  link: 'link items',
+  sprint: 'add items to the next sprint',
+  assign: 'assign items',
+  comment: 'comment on items',
   assignees: 'see who can be assigned',
   openItems: 'see the next sprint',
   read: 'read this sprint',
@@ -14,11 +14,11 @@ const VERBS = {
 
 const NOT_FOUND = {
   create: "Jira couldn't find this project or work type.",
-  link: "Jira couldn't find one of the work items to link.",
+  link: "Jira couldn't find one of the items to link.",
   sprint: "Jira couldn't find the next sprint. It may have been deleted.",
-  assign: "Jira couldn't find this work item or person. It may have been deleted or moved.",
-  comment: "Jira couldn't find this work item. It may have been deleted or moved.",
-  assignees: "Jira couldn't find this work item.",
+  assign: "Jira couldn't find this item or person. It may have been deleted or moved.",
+  comment: "Jira couldn't find this item. It may have been deleted or moved.",
+  assignees: "Jira couldn't find this item.",
   openItems: "Jira couldn't find the next sprint.",
   read: "Jira couldn't find this sprint.",
 };

@@ -32,6 +32,9 @@ describe('summary', () => {
     const scope = run({ scope: { netPct: 50, added: [1, 2, 3], removed: [] }, delivery: delivery(6, 10) });
     expect(scope.problem.kind).toBe('scope');
     expect(scope.nextStep.text).toMatch(/park new requests/);
+    expect(scope.problem.text).toBe('The plan grew by 50% mid-sprint: 3 items added.');
+    const both = run({ scope: { netPct: 25, added: [1, 2], removed: [3] }, delivery: delivery(9, 10) });
+    expect(both.problem.text).toBe('The plan grew by 25% mid-sprint: 2 items added and 1 removed.');
 
     const late = run({ delivery: delivery(4, 10), velocity: velocity(6, 4, false) });
     expect(late.problem).toEqual({ kind: 'unfinished', text: "6 items (60%) didn't get finished." });
@@ -55,7 +58,7 @@ describe('summary', () => {
     const slide = run({ delivery: null, time: time(10), bottlenecks: { all: [{}] } });
     expect(slide).toEqual({
       id: 'summary',
-      win: { kind: 'shipped', text: 'The team shipped 0 items.' },
+      win: { kind: 'shipped', text: 'Nothing was finished this sprint.' },
       problem: null,
       nextStep: { kind: 'keep', text: 'Keep the same plan size.' },
     });
