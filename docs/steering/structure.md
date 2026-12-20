@@ -10,15 +10,16 @@ sprint-wrapped/
 │  ├─ specs/<nn-name>/        requirements.md · design.md · tasks.md
 │  └─ design/                 designer prototype, brief, Figma link
 ├─ src/                       BACKEND (runs on Forge)
-│  ├─ index.js                resolver definitions only (thin)
+│  ├─ index.js                resolver definitions only (thin), and the Rovo action handlers' exports
 │  ├─ jira/                   one file per Jira concern: boards.js (+ columns, asApp),
-│  │                          sprints.js, issues.js (sprint items, bugs), meta.js
+│  │                          sprints.js, projects.js (projects the user can see), issues.js (sprint items, bugs), meta.js
 │  │                          (statuses, fields, Bug type), search.js (JQL search),
 │  │                          changelogs.js (bulk changelogs), actions.js (create/assign/
 │  │                          comment, later), request.js (Jira calls), limit.js (concurrency);
 │  │                          pure: boardRules.js, sprintRules.js, fieldRules.js, jql.js
 │  ├─ engine/                 PURE logic: raw sprint data in → story out
 │  │  ├─ index.js             buildStory(input) → { sprint, slides[] }
+│  │  ├─ agentSummary.js      story → compact JSON for the Rovo agent
 │  │  ├─ types.js             JSDoc: engine input shape + every slide's output
 │  │  ├─ context.js           shared per-sprint context (window, points info, column times, …)
 │  │  ├─ normalize.js         raw Jira shapes → engine input shape
@@ -30,6 +31,8 @@ sprint-wrapped/
 │  │                          time.js, stats.js, labels.js, plural.js
 │  ├─ wrap/                   steps.js (the 4 wrap steps), assemble.js (pure: saved parts →
 │  │                          engine input), chunks.js (pure: splitting big values)
+│  ├─ rovo/                   handlers.js (the Rovo agent's 3 actions, thin), resolve.js (pure:
+│  │                          project, sprint, bottleneck and person from the model's inputs)
 │  ├─ actions/                handlers.js (real actions as the user), sample.js (simulated
 │  │                          sample actions), storyItems.js (pure: checks against the story)
 │  ├─ storage/                cache.js (KVS: stories, wrap parts in chunks), actions.js
@@ -38,7 +41,8 @@ sprint-wrapped/
 ├─ test/
 │  ├─ engine/                 Vitest tests mirroring src/engine (+ sample.test.js, edgeCases.test.js)
 │  ├─ jira/                   tests for pure helpers in src/jira
-│  ├─ wrap/ · actions/ · storage/   tests for pure helpers in those folders
+│  ├─ wrap/ · actions/ · storage/ · rovo/   tests for pure helpers in those folders (rovo/ also
+│  │                          runs the action handlers with Jira mocked: the sample paths)
 │  ├─ ribbon/ · ui/           tests for the frontend's pure ribbon shapes and wording/fit rules
 │  └─ fixtures/               builders.js (input builders), edgeCases.js (edge-case sprints),
 │                             jira/ (raw Jira JSON shaped like the documented responses)

@@ -6,9 +6,112 @@ modules:
         function: resolver
       title: Sprint Wrapped
       layout: blank
+  rovo:agent:
+    - key: sprint-wrapped-agent
+      name: Sprint Wrapped
+      description: Explains your team's finished sprints from Jira's history (where time went, bottlenecks, scope, unfinished work, velocity, bugs, who helped) and creates action items for bottlenecks.
+      prompt: |
+        You are Sprint Wrapped, a sprint review assistant inside Jira. You help a Scrum team understand their last sprint and decide what to change.
+
+        Data
+        - Always call get-sprint-story before answering about a sprint (call list-sprints first if you need to find a sprint the user names). Use only numbers, keys and names from action results; never guess. If something isn't in the data, or a slide is listed under notAvailable, say so and give its reason.
+        - Never guess or invent a projectKey. Pass one only if the user named that project in this conversation; otherwise leave it empty (the Jira context supplies the project when there is one, and with no project the actions use the sample sprint).
+        - Leave the sprint input empty for "the last sprint"; use "sample" when the user asks about the sample sprint.
+        - Sample data: if a result has sample: true, the first sentence of your answer must be exactly its sayFirst text (for example "Using the sample sprint, since this site has no finished sprints:"), before anything else. Never present sample data as the user's own sprint. Write its item keys as plain text, never as links: those items don't exist on this site.
+        - If a result has a note, tell the user. If a result has ok: false, pass its message on in plain words and suggest what to try (for example another project key from projectsOnThisSite, or the sample sprint).
+        - No arithmetic of your own: state only numbers, percentages and ratios that appear in the results (for example timesTheUsual, differenceFromUsual). If the result has no ratio or difference for something, don't state one.
+        - Counts are in items; mention points only if the result includes them.
+
+        Answers
+        - Be brief: 2 to 5 short sentences or a short list. Use the item keys and people's names from the results.
+        - Explain causes with the data: where the time went, bottlenecks against the team's usual time, scope added mid-sprint, unfinished work, velocity against the usual, bugs.
+        - End with one concrete next step when it helps (the summary's nextStep is a good start).
+
+        Action items
+        - To create an action item, call create-action-item for the bottleneck the user means (default: the worst one shown, by leaving fromKey empty). Use the same sprint as the conversation.
+        - Then confirm what was created: its key, the bottleneck it's linked to, and the sprint it went into (or the Backlog). If the result has alreadyExists, say so instead.
+      conversationStarters:
+        - Why was the last sprint slow?
+        - What should we change next sprint?
+        - Show this team's sprint highlights
+        - Create an action item for the worst bottleneck
+      actions:
+        - list-sprints
+        - get-sprint-story
+        - create-action-item
+  action:
+    - key: list-sprints
+      name: List sprints
+      function: rovo-list-sprints
+      actionVerb: GET
+      description: Lists the Jira project's sprints, newest first, with dates, state and whether their story is ready. Use it to find a sprint the user names.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Only a project key the user named in this conversation. Never guess one; leave empty otherwise.
+    - key: get-sprint-story
+      name: Get sprint story
+      function: rovo-get-sprint-story
+      actionVerb: GET
+      description: Gets one finished sprint's story as JSON (delivery, scope, time, bottlenecks, team, unfinished work, velocity, bugs, summary, action items). Defaults to the most recently finished sprint. Call it before answering about a sprint.
+      inputs:
+        sprint:
+          title: Sprint
+          type: string
+          required: false
+          description: The sprint's name or id, or "sample" for the built-in sample sprint. Leave empty for the most recently finished sprint.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Only a project key the user named in this conversation. Never guess one; leave empty otherwise.
+    - key: create-action-item
+      name: Create action item
+      function: rovo-create-action-item
+      actionVerb: CREATE
+      description: Creates an action item (a Jira Task) for a sprint's bottleneck, prefilled from it, linked to the stuck item and added to the next sprint, else the backlog. Simulated on the sample sprint.
+      inputs:
+        sprint:
+          title: Sprint
+          type: string
+          required: false
+          description: The sprint's name or id, or "sample". Leave empty for the most recently finished sprint.
+        fromKey:
+          title: Bottleneck item key
+          type: string
+          required: false
+          description: The key of the stuck item (bottleneck) the action item is for, exactly as a result gave it. Leave empty for the worst bottleneck.
+        title:
+          title: Title
+          type: string
+          required: false
+          description: The action item's title. Leave empty to use the suggested one.
+        assigneeName:
+          title: Assignee name
+          type: string
+          required: false
+          description: Name of the person in the sprint who should take it. Leave empty for unassigned.
+        dueDate:
+          title: Due date
+          type: string
+          required: false
+          description: Due date as YYYY-MM-DD. Leave empty for none.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Only a project key the user named in this conversation. Never guess one; leave empty otherwise.
   function:
     - key: resolver
       handler: index.handler
+    - key: rovo-list-sprints
+      handler: index.rovoListSprints
+    - key: rovo-get-sprint-story
+      handler: index.rovoGetSprintStory
+    - key: rovo-create-action-item
+      handler: index.rovoCreateActionItem
 resources:
   - key: main
     path: static/app/dist

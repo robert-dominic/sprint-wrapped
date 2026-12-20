@@ -27,14 +27,16 @@ export async function tryRequest(path, { method = 'GET', body, asApp = false } =
 export const tryGetJson = (path) => tryRequest(path);
 
 /**
- * Logs a failed Jira call (path, status, Jira's message) and returns the error to throw.
+ * Logs a failed Jira call (path, status, Jira's message) and returns the error to throw. The
+ * error carries `status` and Jira's own text (`jiraMessage`, short), so a caller can tell what
+ * failed (the Rovo actions tell "no such project" apart from other failures).
  * @param {import('@forge/api').Route} path
  * @param {{ status: number, message: string }} failure
- * @returns {Error}
+ * @returns {Error & { status: number, jiraMessage: string }}
  */
 export function jiraError(path, { status, message }) {
   console.error('Jira request failed', { path: path.value, status, message });
-  return new Error(`Jira request failed (${status})`);
+  return Object.assign(new Error(`Jira request failed (${status})`), { status, jiraMessage: String(message ?? '').slice(0, 500) });
 }
 
 /**

@@ -107,3 +107,6 @@ defineAction('reassign', sample.sampleReassign, real.reassign);
 defineAction('setGoal', (p) => sample.sampleGoal(p.index, p.value), (key, id, p) => real.setGoal(key, id, p.index, p.value));
 
 export const handler = resolver.getDefinitions();
+
+// Rovo agent actions (spec 06): manifest `action` modules → these function handlers.
+export { rovoListSprints, rovoGetSprintStory, rovoCreateActionItem } from './rovo/handlers.js';
