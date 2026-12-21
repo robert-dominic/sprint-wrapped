@@ -30,3 +30,4 @@
 - [x] 26. Knot always tied: loosened/untied states, `knotState`, `UNTIED_BAND` and their tests removed; the ribbon no longer depends on action items (requirement 30).
 - [x] 27. Knot: tied until every shown card has an action item, then untied (requirements 30, 51); the loosened state and its tests removed, the untied state restored as before.
 - [x] 28. Popup fields on focus: blue border only, no yellow outline (`.popup .field:focus`, overriding `.stage :focus-visible`).
+- [x] 29. Slide 6: award pills under their own person's card (stacked, `awardPillLayout`, tested); hovering a whole card shows its tip after a short delay.

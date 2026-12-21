@@ -5,6 +5,9 @@ import {
   deliveryLayout,
   timeLayout,
   teamLayout,
+  awardPillLayout,
+  teamOrder,
+  AWARD_PILLS,
   velocityLayout,
   qualityLayout,
   STRANDS,
@@ -360,5 +363,42 @@ describe('full bleed', () => {
         if (atEdge(points[points.length - 1][0])) expect(after).not.toBeNull();
       }
     }
+  });
+});
+
+describe('award pills', () => {
+  it('sit directly under their own person’s card, in card order, not in award order', () => {
+    const story = buildStory(sampleSprint);
+    const team = story.slides.find((s) => s.id === 'team');
+    const people = teamOrder(team.people);
+    const cards = teamLayout(people.length);
+    const pills = awardPillLayout(people, cards);
+    expect(people.map((p) => p.name)).toEqual(['Jane', 'Ada', 'Sam', 'Kofi', 'Tom']);
+    expect(pills.map((p) => [people.find((x) => x.id === p.personId).name, p.award])).toEqual([
+      ['Jane', 'finisher'], ['Ada', 'bugSquasher'], ['Sam', 'helper'], ['Kofi', 'organizer'], ['Tom', 'unblocker'],
+    ]);
+    pills.forEach((pill) => {
+      const card = cards[people.findIndex((p) => p.id === pill.personId)];
+      expect(pill.x).toBe(card.x);
+      expect(pill.width).toBe(card.width);
+      expect(pill.y).toBe(card.y + card.height + AWARD_PILLS.gap);
+    });
+  });
+
+  it('stack two awards under one card, leave a card without an award empty, and stay above the ribbon floor', () => {
+    const people = [{ id: 'a', awards: ['finisher', 'organizer'] }, { id: 'b', awards: [] }, { id: 'c', awards: ['helper'] }];
+    const cards = teamLayout(3);
+    const pills = awardPillLayout(people, cards);
+    expect(pills.map((p) => [p.personId, p.award])).toEqual([['a', 'finisher'], ['a', 'organizer'], ['c', 'helper']]);
+    expect(pills[1].y).toBe(pills[0].y + AWARD_PILLS.height + AWARD_PILLS.spacing);
+    expect(pills.every((p) => p.y + p.height <= RIBBON_FLOOR)).toBe(true);
+  });
+
+  it('more awards than fit: the last pill says how many more', () => {
+    const pills = awardPillLayout([{ id: 'a', awards: ['finisher', 'unblocker', 'organizer', 'helper'] }], teamLayout(1));
+    expect(pills).toHaveLength(AWARD_PILLS.max);
+    expect(pills[0]).toMatchObject({ award: 'finisher', more: null });
+    expect(pills[1]).toMatchObject({ award: null, more: ['unblocker', 'organizer', 'helper'] });
+    expect(pills.every((p) => p.y + p.height <= RIBBON_FLOOR)).toBe(true);
   });
 });

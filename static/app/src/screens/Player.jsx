@@ -7,7 +7,7 @@ import ActionItemPopup from '../components/ActionItemPopup.jsx';
 import ReassignPopup from '../components/ReassignPopup.jsx';
 import PersonCard from '../components/PersonCard.jsx';
 import Celebration from '../components/Celebration.jsx';
-import Tooltip, { tipProps } from '../components/Tooltip.jsx';
+import Tooltip, { tipProps, cancelTip } from '../components/Tooltip.jsx';
 import { PANEL_TITLES, panelRows } from '../components/PanelLists.jsx';
 import S01Overview from '../slides/S01Overview.jsx';
 import S02Delivery from '../slides/S02Delivery.jsx';
@@ -88,6 +88,7 @@ export default function Player({ initial, target, initialSlide = 0, onSlide, onB
   const strands = useMemo(() => ribbonFor(slide, { colourOf, createdKeys: createdKeys.split(',') }), [slide, colourOf, createdKeys]);
 
   const go = useCallback((to) => {
+    cancelTip();
     setHoverTip(null);
     setIndex(Math.max(0, Math.min(slides.length - 1, to)));
   }, [slides.length]);
@@ -169,6 +170,7 @@ export default function Player({ initial, target, initialSlide = 0, onSlide, onB
 
   /** A popup always comes to the front: one opened from a side panel closes the panel first. */
   const openPopup = (next) => {
+    cancelTip();
     setHoverTip(null);
     setPanel(null);
     setPopup(next);

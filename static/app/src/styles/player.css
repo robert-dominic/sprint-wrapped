@@ -826,8 +826,9 @@ html.playing body {
   color: var(--soft);
 }
 
+/* Under its own person's card, fixed height (AWARD_PILLS), so two stack above the ribbon floor. */
 .award-pill {
-  padding: var(--s-2) var(--s-3);
+  padding: 0 var(--s-2);
   border-radius: 20px;
   color: var(--bg);
   white-space: nowrap;

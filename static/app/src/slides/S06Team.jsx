@@ -1,14 +1,15 @@
 import Avatar from '../components/Avatar.jsx';
 import FitTitle from '../components/FitTitle.jsx';
-import { teamLayout, teamOrder } from '../ribbon/shapes.js';
+import { awardPillLayout, teamLayout, teamOrder } from '../ribbon/shapes.js';
 import { AWARD_TIPS, METRIC_TIPS, metricLabel, teamSubtitle } from './text.js';
 
 /**
  * Slide 6: one card per person (their standout number), fed by their strand; award pills below
- * (up to 5 people; none for a team of one, whose person card still lists the awards). Above 5
- * people the cards are compact and carry the award themselves. A card opens the person card.
- * Cards sit where the strands end (shared layout). Award pills and the numbers' labels explain
- * themselves on hover.
+ * (up to 5 people; none for a team of one, whose person card still lists the awards), each one
+ * directly under its own person's card, in that person's colour, stacked when they have two (no
+ * award: no pill). Above 5 people the cards are compact and carry the award themselves. A card
+ * opens the person card. Cards sit where the strands end (shared layout). Hovering a card shows
+ * its number's tip; each pill has its own.
  * @param {{ slide: object, story: object, ui: object }} props
  */
 export default function S06Team({ slide, story, ui }) {
@@ -17,8 +18,7 @@ export default function S06Team({ slide, story, ui }) {
   const awardLabel = new Map(slide.awards.map((a) => [a.id, a.label]));
   const strengths = new Set(people.filter((p) => p.standout).map((p) => p.standout.metric)).size;
   const compact = cards[0]?.compact;
-  const pillWidth = 1680 / Math.max(slide.awards.length, 1);
-  const pills = !compact && people.length > 1;
+  const pills = !compact && people.length > 1 ? awardPillLayout(people, cards) : [];
 
   return (
     <>
@@ -40,6 +40,7 @@ export default function S06Team({ slide, story, ui }) {
             style={{ '--d': 2 + Math.min(i, 6), left: card.x, top: card.y, width: card.width, height: card.height }}
             onClick={() => ui.openPerson(p)}
             aria-label={`${p.name}: open their card`}
+            {...(p.standout ? ui.tip(METRIC_TIPS[p.standout.metric]) : {})}
           >
             <span className="person-head">
               <Avatar name={p.name} colour={colour} size={56} />
@@ -50,9 +51,7 @@ export default function S06Team({ slide, story, ui }) {
                 <span className={`h ${compact ? 't-medium' : 't-large'}`} style={{ color: colour }}>
                   {p.standout.value}
                 </span>
-                <span className="t-xsmall soft" {...ui.tip(METRIC_TIPS[p.standout.metric])}>
-                  {metricLabel(p.standout.metric, p.standout.value)}
-                </span>
+                <span className="t-xsmall soft">{metricLabel(p.standout.metric, p.standout.value)}</span>
               </span>
             ) : (
               <span className="t-xsmall soft">Worked on this sprint</span>
@@ -66,17 +65,22 @@ export default function S06Team({ slide, story, ui }) {
           and {people.length - cards.length} more
         </p>
       )}
-      {pills &&
-        slide.awards.map((a, i) => (
-          <p
-            key={a.id}
-            className={`e at award-pill ${slide.awards.length > 4 ? 't-xsmall' : 't-small'}`}
-            style={{ '--d': 8, left: 120 + i * pillWidth, top: 840, width: pillWidth - 20, background: ui.colourOf(a.personId) }}
-            {...ui.tip(AWARD_TIPS[a.id], { focusable: true })}
-          >
-            <b>{a.label}</b> · {ui.nameOf(a.personId)}
-          </p>
-        ))}
+      {pills.map((pill) => (
+        <p
+          key={`${pill.personId}-${pill.award ?? 'more'}`}
+          className="e at award-pill t-xsmall"
+          style={{ '--d': 8, left: pill.x, top: pill.y, width: pill.width, height: pill.height, background: ui.colourOf(pill.personId) }}
+          {...ui.tip(pill.award ? AWARD_TIPS[pill.award] : `Also ${pill.more.map((id) => awardLabel.get(id)).join(', ')}.`, { focusable: true })}
+        >
+          {pill.award ? (
+            <>
+              <b>{awardLabel.get(pill.award)}</b> · {ui.nameOf(pill.personId)}
+            </>
+          ) : (
+            <b>+ {pill.more.length} more</b>
+          )}
+        </p>
+      ))}
     </>
   );
 }

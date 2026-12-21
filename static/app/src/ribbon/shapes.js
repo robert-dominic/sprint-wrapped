@@ -181,6 +181,40 @@ export function teamLayout(count) {
 }
 
 /**
+ * Award pills under the person cards: `gap` below the card, each `height` tall, `spacing` apart,
+ * at most `max` per card (2 stacked still end above RIBBON_FLOOR).
+ */
+export const AWARD_PILLS = Object.freeze({ gap: 16, height: 56, spacing: 8, max: 2 });
+
+/**
+ * Each person's award pills, directly under their own card (the card order of `people`): one pill
+ * per award, stacked; a person with no award gets none (their space stays empty). More awards than
+ * fit: the last pill becomes "+ N more" (`more` lists them).
+ * @param {Array<{ id: string, awards: string[] }>} people in card order
+ * @param {Array<{ x: number, y: number, width: number, height: number }>} cards
+ * @returns {Array<{ personId: string, award: string | null, more: string[] | null, x: number, y: number, width: number, height: number }>}
+ */
+export function awardPillLayout(people, cards) {
+  const { gap, height, spacing, max } = AWARD_PILLS;
+  return cards.flatMap((card, i) => {
+    const person = people[i];
+    const awards = person?.awards ?? [];
+    const overflow = awards.length > max;
+    const shown = overflow ? awards.slice(0, max - 1) : awards;
+    const pills = shown.map((award) => ({ award, more: null }));
+    if (overflow) pills.push({ award: null, more: awards.slice(max - 1) });
+    return pills.map((pill, k) => ({
+      personId: person.id,
+      ...pill,
+      x: card.x,
+      y: card.y + card.height + gap + k * (height + spacing),
+      width: card.width,
+      height,
+    }));
+  });
+}
+
+/**
  * Velocity: columns stand between x0 and x1 on the base line; the usual line starts further left at
  * `line0`, and its label sits in the gutter left of the columns (ending at `labelRight`), so it never
  * overlaps a column or a column's labels.
